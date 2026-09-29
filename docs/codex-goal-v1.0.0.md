@@ -7,7 +7,7 @@
 
 ## 최신 감사 보완 — 검증 중 취소
 
-완료 감사에서 WebP verifier의 취소 토큰 누락을 발견해 GIF/WebP 검증 루프와 최종 rename 직전 취소 확인을 보완했다. normalization 임시 파일 소유권/실패 정리도 보완하고 관련 3개 회귀 테스트를 통과했다. 이전 62197f6 ZIP은 이 수정 전 후보로 보존하며 새 후보 전체 검증은 rtifacts/verification/v1.0.0/rc-validation-cancel-final에서 수행한다. 아직 해당 전체 결과를 성공으로 간주하지 않는다.
+완료 감사에서 WebP verifier의 취소 토큰 누락을 발견해 GIF/WebP 검증 루프와 최종 rename 직전 취소 확인을 보완했다. normalization 임시 파일 소유권/실패 정리도 보완하고 관련 3개 회귀 테스트를 통과했다. 이전 62197f6 ZIP은 이 수정 전 후보로 보존하며 새 후보 전체 검증은 `artifacts/verification/v1.0.0/rc-validation-cancel-final`에서 수행한다. 아직 해당 전체 결과를 성공으로 간주하지 않는다.
 
 ## 현재 재개 상태 — 2026-09-30
 
