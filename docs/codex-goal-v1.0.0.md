@@ -1,10 +1,19 @@
 # SimpleCapGIF v1.0.0 — Codex Goal 실행 계획
 
-> 상태: /goal active. G100-00~07 구현·자동 검증과 일부 실측 기록. G100-08 공통 검증 경로로 RC 빌드/Core 136/통합 134/Soak/실제 ZIP smoke 통과. B→C 6개 fixture 출력 동일, 스크롤 GIF 중앙값 +8.13% 포함 기록. 문서·분리 커밋 및 clean commit c2ae271의 취소 보완 ZIP 검증 완료. 실제 게임/GPU/깨끗한 Windows 검증은 미완료. 최신 실행 기록을 함께 본다.
+> 상태: 실제 환경 검증 대기 — blocked 전환. G100-00~07 구현·자동 검증과 일부 실측 기록. G100-08 공통 검증 경로로 RC 빌드/Core 136/통합 134/Soak/실제 ZIP smoke 통과. B→C 6개 fixture 출력 동일, 스크롤 GIF 중앙값 +8.13% 포함 기록. 문서·분리 커밋 및 clean commit c2ae271의 취소 보완 ZIP 검증 완료. 실제 게임/GPU/깨끗한 Windows 검증은 미완료. 최신 실행 기록을 함께 본다.
 > 조사 기준: `88063c2037336182e6921020d010f59d06e56ecc` (`v0.3.0`)
 > 구현 시작점: [v0.3.1 실행 기록](codex-execution-v0.3.1.md)의 구현·검증 결과와 미실행 항목을 확인한 기준 커밋
 > 목표: UI를 복잡하게 만들지 않고 게임/영상 녹화 성능, 배포 크기, 저장 신뢰성을 개선한다.
 
+## 실제 환경 검증 차단 기록 — 2026-09-30
+
+독립적으로 진행할 수 있던 취소 회귀·공통 ZIP 재검증·워크플로 정적 검사·실제 NTFS 접근 거부/재시도 검증을 마쳤다. 최근 연속 목표 턴에서 동일하게 남아 있던 실제 게임/내장 GPU/깨끗한 Windows 검증은 외부 환경이나 사용자 결과 없이는 완료할 수 없다. 현재 GPU는 RX 9070 XT와 Parsec 가상 어댑터뿐이다. 게임/재현 장면 및 추가 내장 GPU 장비 여부를 사용자에게 요청했으나 아직 답변이 없다.
+
+Windows UI 도구도 확인했다. computer-use 스킬의 공식 node_repl/@oai/sky 초기화는 첫 실행과 재시도 모두 실패했으며 최종 오류는 `windows sandbox failed: helper_unknown_error: apply deny-read ACLs`, kernel exited(code=1)이었다. 앱 UI 입력은 전혀 수행하지 않았다. 이는 검증 성공이나 자동 승인 심사의 거부가 아니라 도구 실행 환경 오류다.
+
+현재 소스 작업 트리는 clean이고 진행 중인 검증 프로세스는 없다. 앱 후보는 c2ae271, RC ZIP SHA-256은 8d6b767450f198cf3fd2f9196baa715a6dfdb3f8351fd0522d8df1f4b422d52f다. 문서 기록 커밋은 앱 후보를 바꾸지 않는다. 목표를 완료하거나 사용자가 요청하지 않은 일시중지로 처리하지 않고, 반복된 외부 검증 차단으로 blocked 상태로 전환한다.
+
+재개 조건: native UI 도구 실행 환경 복구 또는 동일 후보의 수동 UI 결과, 재현 가능한 게임 장면, 내장 GPU/깨끗한 Windows 검증 환경 또는 해당 후보의 테스트 결과. 물리 장치 제거/디스크 full 및 전체 DPI/커서/게임 포커스 매트릭스도 결과를 실제로 얻기 전까지 미실행이다. 태그·push·Release 공개는 수행하지 않았다.
 ## 최신 감사 보완 — 검증 중 취소
 
 완료 감사에서 WebP verifier의 취소 토큰 누락을 발견해 GIF/WebP 검증 루프와 최종 rename 직전 취소 확인을 보완했다. normalization 임시 파일 소유권/실패 정리도 보완하고 관련 3개 회귀 테스트를 통과했다. 이전 62197f6 ZIP은 수정 전 후보로 보존한다. 첫 rc-validation-cancel-final 실행은 Soak 도중 세션이 사라졌고 종료 증거가 없어 미완료다. 프로세스가 남지 않았음을 확인한 뒤 rc-validation-cancel-retry에서 같은 clean 커밋 c2ae271로 다시 실행해 빌드/Core 136/통합 134/Soak 1/실제 ZIP smoke 4건을 통과했다. actionlint 1.7.12의 네 워크플로 정적 검사도 통과했으며 hosted CI는 미실행이다.
