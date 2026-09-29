@@ -1,6 +1,6 @@
 # SimpleCapGIF v1.0.0 — Codex Goal 실행 계획
 
-> 상태: /goal active. G100-00~07 구현·자동 검증과 일부 실측 기록. G100-08 공통 검증 경로로 RC 빌드/Core 136/통합 132/Soak/실제 ZIP smoke 통과. B→C 6개 fixture 출력 동일, 스크롤 GIF 중앙값 +8.13% 포함 기록. 문서 마무리·분리 커밋·최종 artifact 연결 및 실제 게임/GPU/깨끗한 Windows 검증은 미완료. 최신 실행 기록을 함께 본다.
+> 상태: /goal active. G100-00~07 구현·자동 검증과 일부 실측 기록. G100-08 공통 검증 경로로 RC 빌드/Core 136/통합 132/Soak/실제 ZIP smoke 통과. B→C 6개 fixture 출력 동일, 스크롤 GIF 중앙값 +8.13% 포함 기록. 문서·분리 커밋 및 clean commit 62197f6의 최종 ZIP 검증 완료. 실제 게임/GPU/깨끗한 Windows 검증은 미완료. 최신 실행 기록을 함께 본다.
 > 조사 기준: `88063c2037336182e6921020d010f59d06e56ecc` (`v0.3.0`)
 > 구현 시작점: [v0.3.1 실행 기록](codex-execution-v0.3.1.md)의 구현·검증 결과와 미실행 항목을 확인한 기준 커밋
 > 목표: UI를 복잡하게 만들지 않고 게임/영상 녹화 성능, 배포 크기, 저장 신뢰성을 개선한다.
@@ -15,9 +15,9 @@
 | G100-05 | manifest/의존성 ZIP 고정, minimal runtime 전환, 소스/고지 동봉. 같은 현재 encoder로 B→C 6개 고정 fixture 준비+3회 측정, 출력 바이트 동일. | bit-identical 재빌드 미실행. 실제 HDR DXGI B→C 비교 완료. 첫 800×450 부분 종료는 보존하고 완주 판정 보완 후 양쪽 재측정 통과; 게임 비교는 미실행. |
 | G100-06 | Core 136/통합 132/60초 Soak 통과. 20회 반복 정리, 30초 고변화, repo 밖 실제 RC ZIP 및 누락/변조/fallback 차단 통과. | 고부하 GIF는 567.21초, FFmpeg private peak 약 4.62 GB로 비용이 큼. 깨끗한 Windows와 실제 GUI 전체 매트릭스 미실행. |
 | G100-07 | 단계 안내·취소·세션 콜백 무효화·9개 언어 검증 통과. | 실제 게임 포커스와 창 종료/취소 경합 수동 검증 미실행. |
-| G100-08 | 공통 validate 경로와 동일 artifact 공개 게이트 구현. `1.0.0-rc.1` ZIP 92,396,901 bytes 실제 실행 검증. | 문서 마무리, 잔여 변경 분리 커밋과 clean commit 최종 artifact 연결. hosted CI/게임/GPU/깨끗한 Windows 미실행. |
+| G100-08 | 공통 validate 경로와 동일 artifact 공개 게이트 구현. `1.0.0-rc.1` clean commit `62197f6` ZIP 92,397,780 bytes 실제 실행 검증. 문서와 별도 커밋 연결 완료. | hosted CI/게임/GPU/깨끗한 Windows 미실행. |
 
-최근 ZIP 근거는 `artifacts/verification/v1.0.0/rc-validation-01/verified-artifact/validation.json`이며 `dirty=true`인 작업 트리 후보다. 최종 clean commit 산출물로 표현하지 않는다. 자세한 실패·재검증 경위는 [실행 기록](codex-execution-v1.0.0.md), 수치는 [성능 기준선](performance-baseline.md)을 따른다. 태그·Release는 생성하지 않았다.
+최근 ZIP 근거는 `artifacts/verification/v1.0.0/rc-validation-final/verified-artifact/validation.json`이며 커밋 `62197f64ce7db0f0b534df14a64eb5b77850e89a`, `dirty=false`이다. SHA-256은 `2341f5331727d3c8f5610800333d904df2dc56a66aa420c34737c3ac5e972ec5`. 이전 rc-validation-01은 별도 작업 트리 후보 기록으로 보존한다. 자세한 실패·재검증 경위는 [실행 기록](codex-execution-v1.0.0.md), 수치는 [성능 기준선](performance-baseline.md)을 따른다. 태그·Release는 생성하지 않았다.
 
 ## 과거 중단 시점 인계 기록 — 2026-09-30
 
@@ -73,7 +73,7 @@
 
 체크된 작업은 구현과 해당 자동/실측 근거를 확인한 항목이다. 해당 Goal 전체의 정식 출시 완료를 뜻하지 않는다. G100-00~04 근거는 캡처 변경 `880360d` 및 A/B 실행 기록, 추가 GIF 종료 경계 회귀는 `a4f5e7b`이다. G100-05/06의 manifest·runtime·fixture 분리·패키지 진단·측정 도구는 `cd1d9a1`, G100-07 진행/취소/다국어는 `2cfcb9a`이다. 자동 테스트 근거는 rc-validation-01의 build/tests/soak 로그, 실제 ZIP 결과는 verified-artifact의 manifest와 smoke 결과를 따른다.
 
-전체 GPU/DPI/커서 조합, 게임 포커스·frame-time, 실제 장애와 clean Windows는 미실행이다. staging ring/query 항목은 실측상 이득이 입증되지 않아 미채택이며 단일 슬롯 동기 Map을 유지한다. 필수 게임 성능 판정 및 최종 하드웨어 매트릭스를 통과한 것으로 해석하지 않는다. G100-08 워크플로 체크는 구현/로컬 경로 검증 기준이며 hosted CI/실제 공개는 미실행이다. 최종 clean commit 검증은 `artifacts/verification/v1.0.0/rc-validation-final/verified-artifact/validation.json` 생성 후 그 실제 결과로 판단한다. 이 경로의 검증은 아직 실행 전이다.
+전체 GPU/DPI/커서 조합, 게임 포커스·frame-time, 실제 장애와 clean Windows는 미실행이다. staging ring/query 항목은 실측상 이득이 입증되지 않아 미채택이며 단일 슬롯 동기 Map을 유지한다. 필수 게임 성능 판정 및 최종 하드웨어 매트릭스를 통과한 것으로 해석하지 않는다. G100-08 워크플로 체크는 구현/로컬 경로 검증 기준이며 hosted CI/실제 공개는 미실행이다. 최종 clean commit 검증은 `artifacts/verification/v1.0.0/rc-validation-final/verified-artifact/validation.json` 생성 후 그 실제 결과로 판단한다. 이 경로는 Release 경고/오류 0, Core 136/통합 132/Soak 1, 실제 앱 smoke 4개 시나리오를 통과했다. 이 결과를 적은 후속 문서 커밋은 검증된 앱 후보 커밋을 바꾸지 않는다.
 ## 1. Codex 실행 계약
 
 핵심 작업은 두 가지다. 첫째는 DXGI readback/capture pipeline 최적화, 둘째는 전용 minimal FFmpeg/ffprobe 배포다. 저장 상태 안내, 실패 처리, 회귀 테스트와 릴리스 검증은 이 두 작업의 정식 출시 조건이다.
@@ -296,7 +296,7 @@ v0.3.0 ZIP의 조사값은 164,722,577 bytes다. 실제 성능 비교는 완료�
 - [x] fixture 생성용 버전 고정 도구와 앱이 사용하는 runtime 도구를 별도로 식별한다. 또는 C# raw frame 생성/고정 fixture로 바꾼다.
 - [x] GIF/WebP 실제 변환, 용량 추정, 취소/프로세스 수명, 최종 검증은 배포 minimal 바이너리로 실행한다.
 - [x] GIF 테스트뿐 아니라 정지/고변화 WebP, 단일 프레임 병합, 홀수 영역/회전 처리, 시간 보정도 검사한다.
-- [ ] 필요하면 테스트 전용 독립 decoder로 WebP 픽셀 재생을 확인한다. RIFF 구조 검사만으로 모든 시각적 오류를 검증했다고 표현하지 않는다.
+- [x] 필요하면 테스트 전용 독립 decoder로 WebP 픽셀 재생을 확인한다. RIFF 구조 검사만으로 모든 시각적 오류를 검증했다고 표현하지 않는다.
 - [x] 실제 ZIP을 별도 경로에 풀고 repository 밖 CWD에서 실행한다. `SIMPLECAPGIF_FFMPEG_ROOT`, 개발 의존성, PATH의 다른 FFmpeg가 없어도 동작해야 한다.
 - [x] 배포 실행에서는 묶인 runtime 경로/해시를 확인한다. 바이너리를 지우거나 변조한 시험은 실패해야 하며 개발 폴더의 도구로 조용히 fallback하면 안 된다.
 - [x] 테스트용 범용 FFmpeg는 사용자 ZIP에 포함하지 않는다. 최소 도구에 필요한 fixture 생성 기능을 다시 전부 넣지 않는다.
@@ -375,8 +375,8 @@ dotnet test tests/SimpleCapGIF.IntegrationTests/SimpleCapGIF.IntegrationTests.cs
 
 필수 산출물:
 
-- [ ] Goal별 구현/검증 기록과 관련 커밋.
-- [ ] A/B/C 성능 결과, 환경, 원본 로그 경로/해시 및 알려진 한계.
+- [x] Goal별 구현/검증 기록과 관련 커밋.
+- [x] A/B/C 성능 결과, 환경, 원본 로그 경로/해시 및 알려진 한계.
 - [x] 큐/버퍼 소유권, 시간격자/드롭, 실패 시 보존 정책의 설계 기록.
 - [x] minimal FFmpeg/ffprobe manifest, 소스/패치/빌드 방법과 고지.
 - [x] 실제 배포 ZIP 테스트 결과, 구성별 크기와 ZIP SHA-256.
