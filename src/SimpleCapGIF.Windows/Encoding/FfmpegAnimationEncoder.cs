@@ -93,7 +93,7 @@ public sealed class FfmpegAnimationEncoder(FfmpegToolchain toolchain, AnimationF
             [
                 "-hide_banner", "-loglevel", "warning", "-i", session.TemporaryVideoPath,
                 "-filter_complex", $"[0:v]{timingFilter},split[a][b];[a]palettegen=max_colors=192:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=3:diff_mode=rectangle",
-                "-loop", "0", "-fps_mode", "passthrough", "-y", outputPath,
+                "-loop", "0", "-final_delay", GifFinalDelay(session), "-fps_mode", "passthrough", "-y", outputPath,
             ],
             AnimationFormat.WebP =>
             [
@@ -112,5 +112,15 @@ public sealed class FfmpegAnimationEncoder(FfmpegToolchain toolchain, AnimationF
         if (nominalDurationSeconds <= 0 || session.Duration <= TimeSpan.Zero) return "settb=AVTB,setpts=PTS";
         var scale = session.Duration.TotalSeconds / nominalDurationSeconds;
         return $"settb=AVTB,setpts={scale.ToString("0.########", CultureInfo.InvariantCulture)}*PTS";
+    }
+
+    private static string GifFinalDelay(RecordedSession session)
+    {
+        if (!session.UsesTimeGrid) return "-1";
+        // GIF timestamps are centiseconds. Keep prior event PTS intact and trim only
+        // the tail to stop; delays below 2 cs are commonly interpreted as 100 ms.
+        var lastTimestamp = Math.Round((session.FrameCount - 1) * 100d / session.FramesPerSecond, MidpointRounding.AwayFromZero);
+        var end = Math.Round(session.Duration.TotalSeconds * 100, MidpointRounding.AwayFromZero);
+        return Math.Clamp(end - lastTimestamp, 2, ushort.MaxValue).ToString(CultureInfo.InvariantCulture);
     }
 }
