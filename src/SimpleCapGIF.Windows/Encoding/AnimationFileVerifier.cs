@@ -9,6 +9,7 @@ internal static class AnimationFileVerifier
 {
     internal static async Task VerifyAsync(FfmpegToolchain toolchain, AnimationFormat format, string path, RecordedSession session, CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         if (!File.Exists(path) || new FileInfo(path).Length == 0)
         {
             throw new InvalidDataException(AppStrings.EmptyEncodingResult);
@@ -16,11 +17,12 @@ internal static class AnimationFileVerifier
 
         if (format == AnimationFormat.WebP)
         {
-            VerifyAnimatedWebP(path, session);
+            VerifyAnimatedWebP(path, session, cancellationToken);
             return;
         }
 
-        VerifyGifInfiniteLoop(path);
+        var gifData = await File.ReadAllBytesAsync(path, cancellationToken).ConfigureAwait(false);
+        VerifyGifInfiniteLoop(gifData, cancellationToken);
 
         var arguments = new[]
         {
@@ -47,9 +49,8 @@ internal static class AnimationFileVerifier
         ValidateTimeline(codec == "gif", frameCount, TimeSpan.FromSeconds(duration), session, allowFrameCoalescing: false);
     }
 
-    private static void VerifyGifInfiniteLoop(string path)
+    private static void VerifyGifInfiniteLoop(byte[] data, CancellationToken cancellationToken)
     {
-        var data = File.ReadAllBytes(path);
         if (data.Length < 13 ||
             !data.AsSpan(0, 6).SequenceEqual("GIF87a"u8) &&
             !data.AsSpan(0, 6).SequenceEqual("GIF89a"u8))
@@ -66,6 +67,7 @@ internal static class AnimationFileVerifier
 
         while (position < data.Length)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             var marker = data[position++];
             if (marker == 0x3B) break;
             if (marker == 0x2C)
@@ -80,7 +82,7 @@ internal static class AnimationFileVerifier
 
                 EnsureRemaining(data, position, 1);
                 position++;
-                SkipSubBlocks(data, ref position);
+                SkipSubBlocks(data, ref position, cancellationToken);
                 continue;
             }
 
@@ -93,7 +95,7 @@ internal static class AnimationFileVerifier
             var extensionLabel = data[position++];
             if (extensionLabel != 0xFF)
             {
-                SkipSubBlocks(data, ref position);
+                SkipSubBlocks(data, ref position, cancellationToken);
                 continue;
             }
 
@@ -105,6 +107,7 @@ internal static class AnimationFileVerifier
             var loopApplication = application.SequenceEqual("NETSCAPE2.0"u8) || application.SequenceEqual("ANIMEXTS1.0"u8);
             while (true)
             {
+                cancellationToken.ThrowIfCancellationRequested();
                 EnsureRemaining(data, position, 1);
                 var blockLength = data[position++];
                 if (blockLength == 0) break;
@@ -121,10 +124,11 @@ internal static class AnimationFileVerifier
         throw new InvalidDataException(AppStrings.GifLoopMissing);
     }
 
-    private static void SkipSubBlocks(byte[] data, ref int position)
+    private static void SkipSubBlocks(byte[] data, ref int position, CancellationToken cancellationToken)
     {
         while (true)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             EnsureRemaining(data, position, 1);
             var length = data[position++];
             if (length == 0) return;
@@ -141,7 +145,7 @@ internal static class AnimationFileVerifier
         }
     }
 
-    private static void VerifyAnimatedWebP(string path, RecordedSession session)
+    private static void VerifyAnimatedWebP(string path, RecordedSession session, CancellationToken cancellationToken)
     {
         using var stream = File.OpenRead(path);
         using var reader = new BinaryReader(stream, System.Text.Encoding.ASCII, leaveOpen: false);
@@ -155,6 +159,7 @@ internal static class AnimationFileVerifier
         var infiniteLoop = false;
         while (stream.Position + 8 <= stream.Length)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             var chunk = new string(reader.ReadChars(4));
             var size = reader.ReadUInt32();
             var payloadStart = stream.Position;
@@ -175,6 +180,7 @@ internal static class AnimationFileVerifier
             stream.Position = payloadStart + size + (size & 1);
         }
 
+        cancellationToken.ThrowIfCancellationRequested();
         if (!hasAnimation || !infiniteLoop) throw new InvalidDataException(AppStrings.WebpAnimationMissing);
         ValidateTimeline(true, frames, TimeSpan.FromMilliseconds(durationMilliseconds), session, allowFrameCoalescing: true);
     }

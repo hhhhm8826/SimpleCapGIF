@@ -13,7 +13,7 @@ internal static class AnimatedWebPNormalizer
             throw new InvalidDataException(AppStrings.WebpContainerInvalid);
         }
 
-        var chunks = ParseChunks(data);
+        var chunks = ParseChunks(data, cancellationToken);
         if (chunks.Any(static chunk => chunk.Name == "ANIM")) return;
         var imageChunks = chunks.Where(static chunk => chunk.Name is "ALPH" or "VP8 " or "VP8L").ToArray();
         if (imageChunks.Length == 0) throw new InvalidDataException(AppStrings.WebpImageMissing);
@@ -36,6 +36,7 @@ internal static class AnimatedWebPNormalizer
         var remainingDuration = totalDurationMilliseconds;
         while (remainingDuration > 0)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             var duration = (int)Math.Min(remainingDuration, maximumFrameDurationMilliseconds);
             using var framePayload = new MemoryStream();
             var header = new byte[16];
@@ -54,17 +55,31 @@ internal static class AnimatedWebPNormalizer
 
         var result = output.ToArray();
         BitConverter.GetBytes((uint)(result.Length - 8)).CopyTo(result, 4);
-        var temporaryPath = path + ".normalize";
-        await File.WriteAllBytesAsync(temporaryPath, result, cancellationToken).ConfigureAwait(false);
-        File.Move(temporaryPath, path, overwrite: true);
+        var temporaryPath = path + "." + Guid.NewGuid().ToString("N") + ".normalize";
+        var ownsTemporaryFile = false;
+        try
+        {
+            await using (var file = new FileStream(temporaryPath, FileMode.CreateNew, FileAccess.Write, FileShare.None, 4096, FileOptions.Asynchronous))
+            {
+                ownsTemporaryFile = true;
+                await file.WriteAsync(result, cancellationToken).ConfigureAwait(false);
+            }
+            cancellationToken.ThrowIfCancellationRequested();
+            File.Move(temporaryPath, path, overwrite: true);
+        }
+        finally
+        {
+            if (ownsTemporaryFile) File.Delete(temporaryPath);
+        }
     }
 
-    private static WebPChunk[] ParseChunks(byte[] data)
+    private static WebPChunk[] ParseChunks(byte[] data, CancellationToken cancellationToken)
     {
         var chunks = new List<WebPChunk>();
         var offset = 12;
         while (offset + 8 <= data.Length)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             var size = checked((int)BitConverter.ToUInt32(data, offset + 4));
             var totalLength = checked(8 + size + (size & 1));
             if (offset + totalLength > data.Length) throw new InvalidDataException(AppStrings.WebpChunkInvalid);

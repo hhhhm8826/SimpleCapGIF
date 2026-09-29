@@ -48,6 +48,7 @@ public sealed class FfmpegAnimationEncoder(FfmpegToolchain toolchain, AnimationF
                 await AnimatedWebPNormalizer.EnsureAnimatedAsync(partialPath, session, cancellationToken).ConfigureAwait(false);
             }
             await AnimationFileVerifier.VerifyAsync(toolchain, Format, partialPath, session, cancellationToken).ConfigureAwait(false);
+            cancellationToken.ThrowIfCancellationRequested();
             if (File.Exists(destinationPath)) throw new IOException(AppStrings.DestinationExists);
             File.Move(partialPath, destinationPath);
             var bytes = new FileInfo(destinationPath).Length;

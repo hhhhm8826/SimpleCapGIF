@@ -41,8 +41,12 @@ public sealed class SyntheticEncodingTests
         {
             var output = Path.Combine(directory, "static.webp");
             await GenerateStillWebPAsync(FixtureTools.FfmpegPath, output);
+            var unrelatedTemporary = output + ".normalize";
+            await File.WriteAllTextAsync(unrelatedTemporary, "existing file must survive");
             var singleFrameTimeline = new RecordedSession(string.Empty, new PixelSize(32, 32), 15, TimeSpan.FromSeconds(8), 1);
             await AnimatedWebPNormalizer.EnsureAnimatedAsync(output, singleFrameTimeline, CancellationToken.None);
+            Assert.Equal("existing file must survive", await File.ReadAllTextAsync(unrelatedTemporary));
+            Assert.Single(Directory.EnumerateFiles(directory, "*.normalize"));
 
             var capturedTimeline = singleFrameTimeline with { FrameCount = 120 };
             await AnimationFileVerifier.VerifyAsync(toolchain, AnimationFormat.WebP, output, capturedTimeline, CancellationToken.None);
@@ -50,6 +54,53 @@ public sealed class SyntheticEncodingTests
         finally
         {
             Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Theory]
+    [InlineData(AnimationFormat.Gif)]
+    [InlineData(AnimationFormat.WebP)]
+    public async Task VerificationCancellationPreservesEarlierResultAndCannotPublishNewOutput(AnimationFormat format)
+    {
+        var directory = Path.Combine(Path.GetTempPath(), $"SimpleCapGIF-verify-cancel-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(directory);
+        try
+        {
+            var toolchain = FfmpegToolchain.Resolve();
+            var video = Path.Combine(directory, "capture.mkv");
+            await GenerateFixedFrameFixtureAsync(FixtureTools.FfmpegPath, 5, 5, video);
+            var session = new RecordedSession(video, new PixelSize(160, 90), 5, TimeSpan.FromSeconds(1), 5);
+            var extension = format == AnimationFormat.Gif ? ".gif" : ".webp";
+            var previous = Path.Combine(directory, "previous" + extension);
+            var encoder = new FfmpegAnimationEncoder(toolchain, format);
+            await encoder.EncodeAsync(session, previous, null, CancellationToken.None);
+            var previousBytes = await File.ReadAllBytesAsync(previous);
+            using var canceled = new CancellationTokenSource();
+            canceled.Cancel();
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+                AnimationFileVerifier.VerifyAsync(toolchain, format, previous, session, canceled.Token));
+
+            using var duringVerification = new CancellationTokenSource();
+            var progress = new CancelAtVerification(duringVerification);
+            var destination = Path.Combine(directory, "canceled" + extension);
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+                encoder.EncodeAsync(session, destination, progress, duringVerification.Token));
+            Assert.True(progress.ReachedVerification);
+            Assert.False(File.Exists(destination));
+            Assert.Empty(Directory.EnumerateFiles(directory, "*.partial.*"));
+            Assert.Equal(previousBytes, await File.ReadAllBytesAsync(previous));
+        }
+        finally { Directory.Delete(directory, recursive: true); }
+    }
+
+    private sealed class CancelAtVerification(CancellationTokenSource cancellation) : IProgress<EncodeProgress>
+    {
+        internal bool ReachedVerification { get; private set; }
+        public void Report(EncodeProgress value)
+        {
+            if (value.Fraction != 0.9) return;
+            ReachedVerification = true;
+            cancellation.Cancel();
         }
     }
 
