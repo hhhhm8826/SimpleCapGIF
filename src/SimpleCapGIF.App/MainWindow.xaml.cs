@@ -46,6 +46,7 @@ public partial class MainWindow : Window
     private RecordingPreferences _recordingPreferences = RecordingPreferences.Default;
     private string? _lastOutputPath;
     private long _lastOutputBytes;
+    private string? _lastOutputInterruptionNotice;
     private long _clipboardGeneration;
     private PixelRect? _customRegion;
     private OutputPreset _customPreset = CaptureSettings.Default.OutputPreset;
@@ -53,6 +54,9 @@ public partial class MainWindow : Window
     private OutputPreset _acceptedPreset = CaptureSettings.Default.OutputPreset;
     private bool _acceptedPresetUserSelected;
     private string? _sessionDirectory;
+    private FileStream? _sessionLease;
+    private RecordedSession? _pendingRecording;
+    private bool _recoveryPreserved;
     private string _saveFolder = string.Empty;
     private bool _isFullScreen;
     private bool _allowClose;
@@ -283,6 +287,7 @@ public partial class MainWindow : Window
             _viewModel.State = CaptureUiState.Recording;
             _viewModel.CountdownSeconds = 0;
             _sessionDirectory = _sessionStorage.CreateSessionDirectory();
+            _sessionLease = _sessionStorage.AcquireSessionLease(_sessionDirectory);
             _sampleEstimator = new FfmpegSampleEstimator(
                 _toolchain,
                 _viewModel.SelectedFormat,
@@ -332,22 +337,26 @@ public partial class MainWindow : Window
 
     private void OnStopClick(object? sender, EventArgs e) => _ = StopRecordingAsync();
 
-    private async Task StopRecordingAsync()
+    private async Task StopRecordingAsync(bool retry = false)
     {
-        if (_viewModel.State != CaptureUiState.Recording || _captureSession is null || _toolchain is null) return;
+        var expectedState = retry ? CaptureUiState.Recovery : CaptureUiState.Recording;
+        if (_viewModel.State != expectedState || _toolchain is null || (retry ? _pendingRecording is null : _captureSession is null)) return;
         var generation = _sessionGeneration.Current;
         await _commandGate.WaitAsync();
         var completed = false;
         try
         {
-            if (generation != _sessionGeneration.Current || _viewModel.State != CaptureUiState.Recording || _captureSession is null || _toolchain is null) return;
+            if (generation != _sessionGeneration.Current || _viewModel.State != expectedState || _toolchain is null || (retry ? _pendingRecording is null : _captureSession is null)) return;
             CancelAutomaticStopTimer();
             _statisticsTimer.Stop();
-            _stateMachine.StartEncoding();
+            if (retry) _stateMachine.RetryEncoding();
+            else _stateMachine.StartEncoding();
             _viewModel.State = CaptureUiState.Encoding;
-            var recordedSession = await _captureSession.StopAsync(_operationCancellation?.Token ?? CancellationToken.None);
+            _operationCancellation ??= new CancellationTokenSource();
+            var recordedSession = retry ? _pendingRecording! : await _captureSession!.StopAsync(_operationCancellation.Token);
+            _pendingRecording = recordedSession;
             var estimatedAtStop = _sizeEstimator.GetEstimate(recordedSession.Duration).Bytes;
-            await _captureSession.DisposeAsync();
+            if (_captureSession is not null) await _captureSession.DisposeAsync();
             _captureSession = null;
             if (_sampleEstimator is not null)
             {
@@ -367,6 +376,10 @@ public partial class MainWindow : Window
             _lastOutputPath = result.Path;
             _lastOutputBytes = result.Bytes;
             _viewModel.StatusText = AppStrings.Format(AppStrings.SavedSizeOpenFormat, result.Bytes / 1_000_000d);
+            _viewModel.NoticeText = string.Empty;
+            _lastOutputInterruptionNotice = recordedSession.StopReason == CaptureStopReason.Completed ? null
+                : AppStrings.Format(AppStrings.PartialSavedFormat, result.Duration.TotalSeconds, recordedSession.InterruptionDetail);
+            if (_lastOutputInterruptionNotice is not null) ShowNotice(_lastOutputInterruptionNotice);
             try { CleanupSession(); }
             catch (Exception cleanupError) { Trace.TraceError("Completed session cleanup failed: {0}", cleanupError); }
             _operationCancellation?.Dispose();
@@ -380,6 +393,27 @@ public partial class MainWindow : Window
         }
         catch (Exception exception)
         {
+            if (_pendingRecording is not null && _toolchain is not null && !_closingInProgress)
+            {
+                try
+                {
+                    using var verification = CancellationTokenSource.CreateLinkedTokenSource(_operationCancellation?.Token ?? CancellationToken.None);
+                    verification.CancelAfter(TimeSpan.FromSeconds(10));
+                    await CaptureFileVerifier.VerifyAsync(_toolchain, _pendingRecording, verification.Token);
+                    _recoveryPreserved = false;
+                    try
+                    {
+                        _sessionStorage.PreserveRecovery(_pendingRecording, _viewModel.SelectedFormat, exception.Message, DateTimeOffset.UtcNow);
+                        _recoveryPreserved = true;
+                    }
+                    catch (Exception retentionError) { Trace.TraceError("Recovery remains active but cannot be retained after closing: {0}", retentionError); }
+                    _stateMachine.SaveFailed();
+                    _viewModel.State = CaptureUiState.Recovery;
+                    ShowNotice(AppStrings.Format(_recoveryPreserved ? AppStrings.RecoveryAvailableFormat : AppStrings.RecoveryRetryOnlyFormat, _sessionDirectory), exception);
+                    return;
+                }
+                catch (Exception recoveryError) { Trace.TraceError("Cannot retain recovery: {0}", recoveryError); }
+            }
             await AbortCurrentOperationAsync();
             ReturnToSelecting();
             var formatName = _viewModel.SelectedFormat == AnimationFormat.Gif ? "GIF" : "WebP";
@@ -442,7 +476,9 @@ public partial class MainWindow : Window
     private void ShowNotice(string message, Exception? error = null)
     {
         if (error is not null) Trace.TraceError("{0}: {1}", message, error);
-        if (!_closingInProgress) _viewModel.NoticeText = message;
+        if (!_closingInProgress)
+            _viewModel.NoticeText = _viewModel.State == CaptureUiState.Completed && _lastOutputInterruptionNotice is not null && message != _lastOutputInterruptionNotice
+                ? _lastOutputInterruptionNotice + Environment.NewLine + message : message;
     }
 
     private void OnStatisticsTick(object? sender, EventArgs e)
@@ -475,6 +511,10 @@ public partial class MainWindow : Window
         try
         {
             await completion.ConfigureAwait(true);
+            // A verified system-interrupted recording completes with a partial session.
+            // The command gate and state recheck in StopRecordingAsync serialize it with Stop/Cancel.
+            if (_captureSession == session && _viewModel.State == CaptureUiState.Recording && !cancellationToken.IsCancellationRequested)
+                await StopRecordingAsync();
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
@@ -503,13 +543,13 @@ public partial class MainWindow : Window
 
     private async Task CancelRecordingAsync()
     {
-        if (_viewModel.State is not (CaptureUiState.Countdown or CaptureUiState.Recording)) return;
+        if (_viewModel.State is not (CaptureUiState.Countdown or CaptureUiState.Recording or CaptureUiState.Recovery)) return;
         var generation = _sessionGeneration.Current;
         _operationCancellation?.Cancel();
         await _commandGate.WaitAsync();
         try
         {
-            if (generation != _sessionGeneration.Current || _viewModel.State is not (CaptureUiState.Countdown or CaptureUiState.Recording)) return;
+            if (generation != _sessionGeneration.Current || _viewModel.State is not (CaptureUiState.Countdown or CaptureUiState.Recording or CaptureUiState.Recovery)) return;
             await AbortCurrentOperationAsync();
             ReturnToSelecting();
         }
@@ -744,6 +784,14 @@ public partial class MainWindow : Window
         await _commandGate.WaitAsync();
         try
         {
+            if (_viewModel.State == CaptureUiState.Recovery && _recoveryPreserved)
+            {
+                _sessionLease?.Dispose();
+                _sessionLease = null;
+                _sessionDirectory = null; // Leave the bounded, expiring recovery record on explicit window close.
+                _pendingRecording = null;
+                _sessionStorage.CleanupOrphans(DateTimeOffset.UtcNow);
+            }
             await AbortCurrentOperationAsync();
         }
         catch (Exception exception)
@@ -838,7 +886,11 @@ public partial class MainWindow : Window
 
     private void CleanupSession()
     {
+        _pendingRecording = null;
+        _recoveryPreserved = false;
         if (_sessionDirectory is null) return;
+        _sessionLease?.Dispose();
+        _sessionLease = null;
         _sessionStorage.CleanupSession(_sessionDirectory);
         _sessionDirectory = null;
     }
@@ -944,6 +996,7 @@ public partial class MainWindow : Window
         _toolbarWindow.FolderRequested += OnChooseFolderClick;
         _toolbarWindow.RecordRequested += OnRecordClick;
         _toolbarWindow.StopRequested += OnStopClick;
+        _toolbarWindow.RetrySaveRequested += (_, _) => _ = StopRecordingAsync(retry: true);
         _toolbarWindow.CancelRequested += OnCancelRequested;
         _toolbarWindow.OpenResultRequested += OnOpenResultRequested;
         _toolbarWindow.CopyResultRequested += (_, _) => _ = CopyRecentResultAsync(pathOnly: false);

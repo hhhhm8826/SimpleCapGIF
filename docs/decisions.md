@@ -1,5 +1,27 @@
 # Decisions
 
+## 2026-09-30 — failed-save recovery lifetime
+
+Treat user cancel and system interruption separately. A stopped system-failure capture may close FFV1 with EOF, then decode/count/validate the intermediate within ten seconds before encoding a partial result. Its duration is the submitted frame count on the output grid, excluding the stall and finalization time. Never label a corrupt/nonzero-exit intermediate as recovered.
+
+Keep only the current failed save in the toolbar: retry, choose folder, or discard. A verified intermediate remains leased while active. On close, retain metadata-backed sessions for up to 24 hours, with inactive storage capped at three sessions and 16 GiB total; evict older inactive sessions first. Active leases are never evicted. If metadata cannot be written or one session exceeds the byte cap, offer retry while open and explicitly report that closing cannot retain it. Explicit cancel deletes current temporary data while preserving earlier successful outputs. A recovery-history manager and automatic startup restoration are outside scope.
+
+## 2026-09-30 — time-grid capture and D3D ownership
+
+One synchronous LongRunning worker creates, calls and disposes the DXGI source and immediate context. It may block on cancelable pipe writes; no continuation migrates its D3D work onto arbitrary pool threads. There is no producer/writer queue and no staging ring. Source pixels and one output frame remain owned until the write completes. Live managed pixel storage is approximately 8×outputWidth×outputHeight bytes plus at most 1 MiB retained pointer data and 10,240,000 bytes for estimation samples (excluding GC-pending objects). Application-created textures cost approximately 8 bytes/output pixel on SDR and 20 on HDR; borrowed full-monitor DXGI surfaces and driver allocations are additional and are not claimed to fit that application allocation budget.
+
+The monotonic capture clock starts after initial-frame settling. Submit the first valid image before StartAsync completes. Each output index occupies index/FPS. If acquisition or writing falls behind, hold the last submitted image for missing past slots before adding the current sample at floor(elapsed×FPS); this quantizes an observed event by less than one output-frame interval. Catch-up is capped at half a second; longer stalls fail safely rather than allocating a queue or catching up indefinitely. Duplicate slots do not inflate the measured capture-tick throughput. G100-04 must recover valid output after system failure.
+
+Stop records its own monotonic timestamp and wakes the worker. Recheck stop after waiting and acquisition; discard an acquisition that crosses stop. The final slot count is ceil(stopElapsed×FPS), with a minimum of one already submitted frame. Fill only a bounded tail from the last pre-stop output; finalization time is not added to the movie. Time-grid sessions use unchanged PTS in final encoding, while legacy/synthetic non-grid sessions retain their existing duration-scale contract. Existing GIF/WebP timeline tolerances are unchanged.
+
+Actual rotated-output testing revealed that the previous 90°/270° crop transformations and stream rotations were reversed. The corrected inverse mapping selects the physical region and the corresponding forward video rotation restores its orientation. An actual portrait monitor with negative desktop coordinates and 150% DPI produced the expected fixture after this correction; other hardware/orientations still require validation.
+## 2026-09-30 — v1.0.0 measured capture work
+
+Keep the published v0.3.1 FFmpeg/ffprobe pair fixed while changing capture. The initial RX 9070 XT HDR synthetic benchmark shows sub-millisecond average Map waits at 800×450/15 FPS and 1280×720/30 FPS; it does not establish a useful staging-ring benefit. Keep the simpler immediate readback path unless later workloads supply evidence for a ring. Improve cursor correctness and redundant sample copying independently of that decision.
+
+Cache DXGI pointer shapes from metadata notifications, not HCURSOR handles. A hidden separate pointer may already be embedded in the desktop image; do not draw another one. DXGI pointer coordinates already locate the shape's top-left; the hotspot is informational. Restore the uncomposited desktop before each output frame to avoid alpha/XOR accumulation on timeouts. IncludeCursor=false disables only additional composition. [Microsoft Desktop Duplication pointer contract](https://learn.microsoft.com/en-us/windows/win32/direct3ddxgi/desktop-dup-api).
+
+Retain immutable downscaled sample references instead of deep-copying snapshots. Bound live sample payload by 25 × 320 × 320 × 4 bytes including the transient incoming array; no pooled buffer is returned while an encoder owns it. Measurements, unsuccessful fixture attempts and unresolved rotated-output capture are recorded in performance-baseline.md and codex-execution-v1.0.0.md.
 ## 2026-09-29 — v0.3.1 persistence and repeat recording
 
 Persist one custom region using the monitor device-interface identity and relative physical pixels. Unknown or ambiguous identities fall back to the cursor/primary monitor. Keep the old size field for backward reading. In-process settings writes use frozen snapshots and one ordered queue per path. Cross-process policy is last successful atomic replacement wins, using unique process/GUID temporary files without deleting another writer's temporary data.

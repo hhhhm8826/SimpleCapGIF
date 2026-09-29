@@ -50,4 +50,8 @@
   <data name="FileCopied" xml:space="preserve"><value>檔案已複製</value></data>
   <data name="SavedSizeRetryFormat" xml:space="preserve"><value>✓ {0:0.0} MB · 已儲存 · 重試複製</value></data>
   <data name="HotKeyMigrated" xml:space="preserve"><value>F12已變更為Ctrl+Shift+R。可在設定中選擇其他快捷鍵。</value></data>
+  <data name="PartialSavedFormat" xml:space="preserve"><value>已儲存部分錄製（{0:0.0}秒）。停止原因：{1}</value></data>
+  <data name="RetrySave" xml:space="preserve"><value>重試儲存</value></data>
+  <data name="RecoveryAvailableFormat" xml:space="preserve"><value>錄製內容將在 {0} 保留24小時。請重試儲存或選擇其他資料夾。最多保留3個非作用中工作階段，共16GiB；較舊的項目可能提前清理。</value></data>
+  <data name="RecoveryRetryOnlyFormat" xml:space="preserve"><value>儲存失敗。請在關閉前重試或選擇其他資料夾。關閉後無法保留 {0} 中的錄製內容。</value></data>
 </root>

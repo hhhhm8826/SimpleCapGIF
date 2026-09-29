@@ -115,6 +115,7 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
             OnPropertyChanged(nameof(IsRecording));
             OnPropertyChanged(nameof(IsEncoding));
             OnPropertyChanged(nameof(IsCompleted));
+            OnPropertyChanged(nameof(IsRecovery));
         }
     }
 
@@ -123,6 +124,7 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
     public bool IsRecording => State == CaptureUiState.Recording;
     public bool IsEncoding => State == CaptureUiState.Encoding;
     public bool IsCompleted => State == CaptureUiState.Completed;
+    public bool IsRecovery => State == CaptureUiState.Recovery;
 
     public int CountdownSeconds
     {

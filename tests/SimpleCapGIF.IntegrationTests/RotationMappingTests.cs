@@ -8,9 +8,9 @@ public sealed class RotationMappingTests
 {
     [Theory]
     [InlineData(1, 10, 20, 30, 40, 10, 20, 40, 60)]
-    [InlineData(2, 10, 20, 30, 40, 964, 10, 1004, 40)]
+    [InlineData(2, 10, 20, 30, 40, 20, 728, 60, 758)]
     [InlineData(3, 10, 20, 30, 40, 984, 708, 1014, 748)]
-    [InlineData(4, 10, 20, 30, 40, 20, 728, 60, 758)]
+    [InlineData(4, 10, 20, 30, 40, 964, 10, 1004, 40)]
     public void MapsLogicalSelectionIntoUnrotatedDuplicationSurface(
         int rotationValue,
         int x,

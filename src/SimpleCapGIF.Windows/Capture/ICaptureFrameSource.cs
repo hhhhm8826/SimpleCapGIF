@@ -6,6 +6,8 @@ internal interface ICaptureFrameSource : IDisposable
 {
     bool TryAcquireLatest(uint timeoutMilliseconds);
     void CopyCurrentFrame(Span<byte> destination);
+    bool TryCompositeCursor(byte[] destination) => false;
+    long LastPresentTimestamp => 0;
 }
 
 internal interface ICaptureFrameSourceFactory

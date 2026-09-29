@@ -105,4 +105,8 @@
   <data name="FileCopied" xml:space="preserve"><value>파일 복사됨</value></data>
   <data name="SavedSizeRetryFormat" xml:space="preserve"><value>✓ {0:0.0} MB · 저장됨 · 복사 재시도</value></data>
   <data name="HotKeyMigrated" xml:space="preserve"><value>F12를 Ctrl+Shift+R로 변경했습니다. 설정에서 다른 단축키를 선택할 수 있습니다.</value></data>
+  <data name="PartialSavedFormat" xml:space="preserve"><value>부분 녹화 {0:0.0}초를 저장했습니다. 중단 이유: {1}</value></data>
+  <data name="RetrySave" xml:space="preserve"><value>저장 재시도</value></data>
+  <data name="RecoveryAvailableFormat" xml:space="preserve"><value>녹화를 {0}에 24시간 보존합니다. 저장을 재시도하거나 다른 폴더를 선택하세요. 비활성 세션 최대 3개·총 16GiB이며 오래된 세션은 먼저 정리될 수 있습니다.</value></data>
+  <data name="RecoveryRetryOnlyFormat" xml:space="preserve"><value>저장하지 못했습니다. 창을 닫기 전에 재시도하거나 다른 폴더를 선택하세요. {0}의 녹화는 창을 닫은 뒤 보존할 수 없습니다.</value></data>
 </root>

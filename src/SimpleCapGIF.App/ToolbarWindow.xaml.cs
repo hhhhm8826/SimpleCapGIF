@@ -19,6 +19,7 @@ public partial class ToolbarWindow : Window
     public event EventHandler? FolderRequested;
     public event EventHandler? RecordRequested;
     public event EventHandler? StopRequested;
+    public event EventHandler? RetrySaveRequested;
     public event EventHandler? CancelRequested;
     public event EventHandler? OpenResultRequested;
     public event EventHandler? CopyResultRequested;
@@ -86,6 +87,7 @@ public partial class ToolbarWindow : Window
     private void OnFolderClick(object sender, RoutedEventArgs e) => FolderRequested?.Invoke(this, EventArgs.Empty);
     private void OnRecordClick(object sender, RoutedEventArgs e) => RecordRequested?.Invoke(this, EventArgs.Empty);
     private void OnStopClick(object sender, RoutedEventArgs e) => StopRequested?.Invoke(this, EventArgs.Empty);
+    private void OnRetrySaveClick(object sender, RoutedEventArgs e) => RetrySaveRequested?.Invoke(this, EventArgs.Empty);
     private void OnCancelClick(object sender, RoutedEventArgs e) => CancelRequested?.Invoke(this, EventArgs.Empty);
     private void OnOpenResultClick(object sender, RoutedEventArgs e) => OpenResultRequested?.Invoke(this, EventArgs.Empty);
     private void OnCopyResultClick(object sender, RoutedEventArgs e) => CopyResultRequested?.Invoke(this, EventArgs.Empty);

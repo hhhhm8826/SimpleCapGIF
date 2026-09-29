@@ -24,10 +24,12 @@ public sealed class CaptureStateMachine
 
     public void StartEncoding() => Transition(CaptureUiState.Recording, CaptureUiState.Encoding);
     public void Complete() => Transition(CaptureUiState.Encoding, CaptureUiState.Completed);
+    public void SaveFailed() => Transition(CaptureUiState.Encoding, CaptureUiState.Recovery);
+    public void RetryEncoding() => Transition(CaptureUiState.Recovery, CaptureUiState.Encoding);
 
     public void ReturnToSelecting()
     {
-        if (State is not (CaptureUiState.Completed or CaptureUiState.Countdown or CaptureUiState.Recording or CaptureUiState.Encoding))
+        if (State is not (CaptureUiState.Completed or CaptureUiState.Countdown or CaptureUiState.Recording or CaptureUiState.Encoding or CaptureUiState.Recovery))
         {
             throw new InvalidOperationException(AppStrings.Format(AppStrings.InvalidStateReturnFormat, State));
         }

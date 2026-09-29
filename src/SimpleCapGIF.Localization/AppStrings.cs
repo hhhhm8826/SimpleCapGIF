@@ -27,6 +27,10 @@ public static class AppStrings
     public static string PathCopied => Value();
     public static string FileCopied => Value();
     public static string SavedSizeRetryFormat => Value();
+    public static string PartialSavedFormat => Value();
+    public static string RetrySave => Value();
+    public static string RecoveryAvailableFormat => Value();
+    public static string RecoveryRetryOnlyFormat => Value();
 
     public static string AlreadyRecording => Value();
     public static string AnimationSaveFailedFormat => Value();

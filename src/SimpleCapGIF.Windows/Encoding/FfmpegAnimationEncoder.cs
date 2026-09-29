@@ -1,6 +1,7 @@
 using System.Globalization;
 using SimpleCapGIF.Core.Models;
 using SimpleCapGIF.Localization;
+using SimpleCapGIF.Windows.Capture;
 
 namespace SimpleCapGIF.Windows.Encoding;
 
@@ -10,11 +11,15 @@ public sealed class FfmpegAnimationEncoder(FfmpegToolchain toolchain, AnimationF
 
     public async Task<EncodeResult> EncodeAsync(RecordedSession session, string destinationPath, IProgress<EncodeProgress>? progress, CancellationToken cancellationToken)
     {
+        using var diagnostics = OperationDiagnostics.Begin("encode");
         ArgumentNullException.ThrowIfNull(session);
         ArgumentException.ThrowIfNullOrWhiteSpace(destinationPath);
         await toolchain.VerifyAsync(cancellationToken).ConfigureAwait(false);
         var directory = Path.GetDirectoryName(destinationPath) ?? throw new InvalidOperationException(AppStrings.InvalidSettingsFolder);
         Directory.CreateDirectory(directory);
+        var driveRoot = Path.GetPathRoot(Path.GetFullPath(directory)) ?? throw new IOException(AppStrings.StorageDeviceUnavailable);
+        if (new DriveInfo(driveRoot).AvailableFreeSpace < Math.Max(1_000_000L, session.FrameSize.Area * 4))
+            throw new IOException(AppStrings.DiskSpaceLow);
         var extension = Path.GetExtension(destinationPath);
         var partialPath = Path.Combine(directory, Path.GetFileNameWithoutExtension(destinationPath) + ".partial" + extension);
         await DeleteFileWithRetryAsync(partialPath).ConfigureAwait(false);
@@ -22,6 +27,7 @@ public sealed class FfmpegAnimationEncoder(FfmpegToolchain toolchain, AnimationF
 
         try
         {
+            var encodeTiming = diagnostics?.Measure(CaptureStage.Encode);
             var arguments = CreateArguments(session, partialPath);
             using var process = FfmpegProcess.Start(toolchain.FfmpegPath, arguments, redirectInput: false);
             var outputTask = process.StandardOutput.ReadToEndAsync(cancellationToken);
@@ -34,6 +40,8 @@ public sealed class FfmpegAnimationEncoder(FfmpegToolchain toolchain, AnimationF
                 throw new InvalidOperationException(AppStrings.Format(AppStrings.AnimationSaveFailedFormat, DisplayName, error));
             }
 
+            encodeTiming?.Dispose();
+            using var verificationTiming = diagnostics?.Measure(CaptureStage.Verification);
             progress?.Report(new EncodeProgress(0.9, AppStrings.Verifying));
             if (Format == AnimationFormat.WebP)
             {
@@ -99,6 +107,7 @@ public sealed class FfmpegAnimationEncoder(FfmpegToolchain toolchain, AnimationF
 
     internal static string CreateTimingFilter(RecordedSession session)
     {
+        if (session.UsesTimeGrid) return "settb=AVTB,setpts=PTS";
         var nominalDurationSeconds = session.FrameCount / (double)session.FramesPerSecond;
         if (nominalDurationSeconds <= 0 || session.Duration <= TimeSpan.Zero) return "settb=AVTB,setpts=PTS";
         var scale = session.Duration.TotalSeconds / nominalDurationSeconds;

@@ -108,4 +108,8 @@
   <data name="FileCopied" xml:space="preserve"><value>File copied</value></data>
   <data name="SavedSizeRetryFormat" xml:space="preserve"><value>✓ {0:0.0} MB · Saved · Retry copy</value></data>
   <data name="HotKeyMigrated" xml:space="preserve"><value>F12 was replaced with Ctrl+Shift+R. You can change it in Settings.</value></data>
+  <data name="PartialSavedFormat" xml:space="preserve"><value>Partial recording saved ({0:0.0} s). Recording stopped: {1}</value></data>
+  <data name="RetrySave" xml:space="preserve"><value>Retry save</value></data>
+  <data name="RecoveryAvailableFormat" xml:space="preserve"><value>Recording retained for 24 hours at {0}. Retry saving or choose another folder. Retention: up to 3 inactive sessions / 16 GiB total; older sessions may expire sooner.</value></data>
+  <data name="RecoveryRetryOnlyFormat" xml:space="preserve"><value>Save failed. Retry or choose another folder before closing. The recording at {0} cannot be retained after closing.</value></data>
 </root>

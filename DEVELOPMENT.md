@@ -82,3 +82,19 @@ For completion/notice layout checks, the renderer also accepts an optional state
 ## Release verification
 
 Run the full automated suite, complete every applicable item in the manual checklist, build the portable ZIP from a clean output folder, verify every supported language in the packaged single-file app and inspect the document allowlist, then launch `SimpleCapGIF.exe` from the packaged directory. Record the ZIP SHA-256 with the release.
+
+## Opt-in performance diagnostics
+
+Set `SIMPLECAPGIF_DIAGNOSTICS_ROOT` to a writable local directory before launching a development build. Each capture/encode operation writes one JSON summary on disposal; no frame content is logged or sent externally. CPU wall-time histograms separate acquisition, GPU command submission, Map waits, copies, cursor, estimation, pipe writes, finalization, encoding and verification. GPU submission timings are not hardware GPU execution times.
+
+The collector holds 32 histogram bins per fixed stage and at most 32 process records per operation. Process memory is sampled every 100 ms; short-lived peaks may be missed and unavailable samples stay null. Omitted process records are counted. The diagnostic file is written after the operation, and an unwritable destination must not fail recording. File retention is managed by the developer, not a per-frame event queue.
+
+With diagnostics enabled, `SIMPLECAPGIF_DIAGNOSTICS_NO_CURSOR=1` and `SIMPLECAPGIF_DIAGNOSTICS_NO_SAMPLES=1` disable the respective work for experiments. They do not alter saved user preferences. Remove all three variables for normal runs. End-to-end encoding overhead and limitations are recorded in [performance-baseline.md](docs/performance-baseline.md); compare A and B with identical instrumentation.
+
+The benchmark tool also supports real DXGI capture of its own visible moving WPF window:
+
+```powershell
+dotnet run --project tools/SimpleCapGIF.Benchmarks/SimpleCapGIF.Benchmarks.csproj -c Release -- --desktop <runtime-root> <new-output-directory> 800 450 15 8 '\\.\DISPLAY1'
+```
+
+Choose the explicit monitor device name for repeatability. The tool performs a warmup and three measured recordings and writes a fixture PNG and timing JSON. Verify decoded capture pixels against the fixture before accepting timings: a valid file can still contain the wrong region. The tool uses physical HWND bounds and per-monitor-v2 awareness. Run sequentially with other benchmarks stopped; this is an animated desktop fixture, not a game benchmark.

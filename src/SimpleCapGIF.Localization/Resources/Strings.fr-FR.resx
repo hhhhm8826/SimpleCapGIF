@@ -50,4 +50,8 @@
   <data name="FileCopied" xml:space="preserve"><value>Fichier copié</value></data>
   <data name="SavedSizeRetryFormat" xml:space="preserve"><value>✓ {0:0.0} MB · Enregistré · Réessayer la copie</value></data>
   <data name="HotKeyMigrated" xml:space="preserve"><value>F12 a été remplacé par Ctrl+Shift+R. Vous pouvez le modifier dans les paramètres.</value></data>
+  <data name="PartialSavedFormat" xml:space="preserve"><value>Enregistrement partiel sauvegardé ({0:0.0} s). Motif de l’arrêt : {1}</value></data>
+  <data name="RetrySave" xml:space="preserve"><value>Réessayer la sauvegarde</value></data>
+  <data name="RecoveryAvailableFormat" xml:space="preserve"><value>Enregistrement conservé 24 heures dans {0}. Réessayez ou choisissez un autre dossier. Maximum 3 sessions inactives / 16 Gio au total ; les plus anciennes peuvent être supprimées avant.</value></data>
+  <data name="RecoveryRetryOnlyFormat" xml:space="preserve"><value>Échec de la sauvegarde. Réessayez ou choisissez un autre dossier avant de fermer. L’enregistrement dans {0} ne peut pas être conservé après fermeture.</value></data>
 </root>

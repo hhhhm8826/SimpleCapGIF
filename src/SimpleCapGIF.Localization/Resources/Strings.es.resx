@@ -50,4 +50,8 @@
   <data name="FileCopied" xml:space="preserve"><value>Archivo copiado</value></data>
   <data name="SavedSizeRetryFormat" xml:space="preserve"><value>✓ {0:0.0} MB · Guardado · Reintentar copia</value></data>
   <data name="HotKeyMigrated" xml:space="preserve"><value>F12 se ha sustituido por Ctrl+Shift+R. Puede cambiarlo en Configuración.</value></data>
+  <data name="PartialSavedFormat" xml:space="preserve"><value>Grabación parcial guardada ({0:0.0} s). Motivo de la interrupción: {1}</value></data>
+  <data name="RetrySave" xml:space="preserve"><value>Reintentar guardar</value></data>
+  <data name="RecoveryAvailableFormat" xml:space="preserve"><value>Grabación conservada durante 24 horas en {0}. Reintente guardar o elija otra carpeta. Máximo 3 sesiones inactivas / 16 GiB en total; las antiguas pueden eliminarse antes.</value></data>
+  <data name="RecoveryRetryOnlyFormat" xml:space="preserve"><value>No se pudo guardar. Reintente o elija otra carpeta antes de cerrar. La grabación en {0} no se conservará al cerrar.</value></data>
 </root>

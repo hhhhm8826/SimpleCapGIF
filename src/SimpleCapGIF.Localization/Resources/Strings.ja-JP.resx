@@ -105,4 +105,8 @@
   <data name="FileCopied" xml:space="preserve"><value>ファイルをコピーしました</value></data>
   <data name="SavedSizeRetryFormat" xml:space="preserve"><value>✓ {0:0.0} MB · 保存済み · コピーを再試行</value></data>
   <data name="HotKeyMigrated" xml:space="preserve"><value>F12をCtrl+Shift+Rに変更しました。設定で別のキーを選択できます。</value></data>
+  <data name="PartialSavedFormat" xml:space="preserve"><value>途中までの録画（{0:0.0}秒）を保存しました。停止理由: {1}</value></data>
+  <data name="RetrySave" xml:space="preserve"><value>保存を再試行</value></data>
+  <data name="RecoveryAvailableFormat" xml:space="preserve"><value>録画を {0} に24時間保持します。保存を再試行するか別のフォルダーを選択してください。非アクティブな録画は最大3件・合計16GiBで、古い録画は先に削除される場合があります。</value></data>
+  <data name="RecoveryRetryOnlyFormat" xml:space="preserve"><value>保存できませんでした。閉じる前に再試行するか別のフォルダーを選択してください。{0} の録画は閉じた後に保持できません。</value></data>
 </root>

@@ -186,6 +186,28 @@ public sealed class FailureAndLifetimeTests
     }
 
     [Fact]
+    public void ActiveSessionLeasePreventsCleanupByAnotherStorageInstance()
+    {
+        var directory = CreateTemporaryDirectory();
+        try
+        {
+            var storage = new SessionStorage(directory);
+            var session = storage.CreateSessionDirectory();
+            var other = new SessionStorage(directory);
+            using (storage.AcquireSessionLease(session))
+            {
+                Directory.SetLastWriteTimeUtc(session, DateTime.UtcNow - TimeSpan.FromHours(25));
+                other.CleanupOrphans(DateTimeOffset.UtcNow);
+                Assert.True(Directory.Exists(session));
+                Assert.Throws<IOException>(() => other.CleanupSession(session));
+            }
+            other.CleanupSession(session);
+            Assert.False(Directory.Exists(session));
+        }
+        finally { if (Directory.Exists(directory)) Directory.Delete(directory, true); }
+    }
+
+    [Fact]
     public void SessionStorageRemovesOnlyOldOrExplicitInRootSessions()
     {
         var directory = CreateTemporaryDirectory();
@@ -210,6 +232,27 @@ public sealed class FailureAndLifetimeTests
             if (Directory.Exists(directory)) Directory.Delete(directory, recursive: true);
             if (Directory.Exists(outside)) Directory.Delete(outside, recursive: true);
         }
+    }
+
+    [Fact]
+    public async Task ReusedDesktopDoesNotAccumulateCursorPixels()
+    {
+        var directory = CreateTemporaryDirectory();
+        var observer = new FirstPixelObserver(4);
+        try
+        {
+            await using var capture = new DxgiCaptureSession(FfmpegToolchain.Resolve(), new TransitioningFrameSourceFactory(), new IncrementingCursor(), observer);
+            await capture.StartAsync(new CaptureRequest(new PixelRect(0, 0, 160, 90), new PixelSize(160, 90), 10, directory), CancellationToken.None);
+            await observer.Ready.WaitAsync(TimeSpan.FromSeconds(10));
+            await capture.StopAsync(CancellationToken.None);
+            Assert.All(observer.BlueValues, value => Assert.Equal((byte)65, value));
+        }
+        finally { if (Directory.Exists(directory)) Directory.Delete(directory, true); }
+    }
+
+    private sealed class IncrementingCursor : ICursorFrameCompositor
+    {
+        public void Composite(byte[] target, PixelSize targetSize, PixelRect sourceRegion) => target[0]++;
     }
 
     private static string CreateTemporaryDirectory()

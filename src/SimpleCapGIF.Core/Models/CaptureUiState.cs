@@ -7,4 +7,5 @@ public enum CaptureUiState
     Recording,
     Encoding,
     Completed,
+    Recovery,
 }

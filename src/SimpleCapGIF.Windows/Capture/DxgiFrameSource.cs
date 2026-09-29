@@ -37,6 +37,8 @@ internal sealed class DxgiFrameSource : ICaptureFrameSource
     private ID3D11VideoProcessorOutputView? _videoOutputView;
     private HdrToneMapper? _hdrToneMapper;
     private bool _isHdrFrame;
+    private readonly DxgiPointer _pointer = new();
+    public long LastPresentTimestamp { get; private set; }
     private bool _disposed;
 
     internal DxgiFrameSource(PixelRect region, PixelSize outputSize)
@@ -95,7 +97,10 @@ internal sealed class DxgiFrameSource : ICaptureFrameSource
         var acquired = false;
         try
         {
-            var result = _duplication.AcquireNextFrame(timeoutMilliseconds, out _, out resource);
+            var diagnostics = OperationDiagnostics.Current;
+            var acquireTiming = diagnostics?.Measure(CaptureStage.Acquire);
+            var result = _duplication.AcquireNextFrame(timeoutMilliseconds, out var frameInfo, out resource);
+            acquireTiming?.Dispose();
             if (result.Code == DxgiErrorWaitTimeout) return false;
             if (result.Code == DxgiErrorAccessLost)
             {
@@ -104,6 +109,10 @@ internal sealed class DxgiFrameSource : ICaptureFrameSource
 
             result.CheckError();
             acquired = true;
+            if (frameInfo.LastPresentTime != 0) LastPresentTimestamp = frameInfo.LastPresentTime;
+            diagnostics?.DesktopUpdate(frameInfo.AccumulatedFrames, frameInfo.LastPresentTime != 0);
+            _pointer.Update(_duplication, frameInfo);
+            var submissionTiming = diagnostics?.Measure(CaptureStage.GpuSubmission);
             using var texture = resource.QueryInterface<ID3D11Texture2D>();
             EnsureVideoProcessor(texture.Description);
             using (var inputView = _videoDevice.CreateVideoProcessorInputView(
@@ -134,9 +143,13 @@ internal sealed class DxgiFrameSource : ICaptureFrameSource
             }
 
             _context.CopyResource(_stagingTexture, processedTexture);
+            submissionTiming?.Dispose();
+            var mapTiming = diagnostics?.Measure(CaptureStage.MapWait);
             var mapped = _context.Map(_stagingTexture, 0, MapMode.Read, Vortice.Direct3D11.MapFlags.None);
+            mapTiming?.Dispose();
             try
             {
+                using var copyTiming = diagnostics?.Measure(CaptureStage.CpuCopy);
                 var rowBytes = checked(_outputSize.Width * 4);
                 for (var row = 0; row < _outputSize.Height; row++)
                 {
@@ -236,20 +249,20 @@ internal sealed class DxgiFrameSource : ICaptureFrameSource
     internal static RawRect MapSourceRect(PixelRect localRegion, PixelSize surfaceSize, ModeRotation rotation) => rotation switch
     {
         ModeRotation.Rotate90 => new RawRect(
-            surfaceSize.Width - localRegion.Bottom,
-            localRegion.Left,
-            surfaceSize.Width - localRegion.Top,
-            localRegion.Right),
+            localRegion.Top,
+            surfaceSize.Height - localRegion.Right,
+            localRegion.Bottom,
+            surfaceSize.Height - localRegion.Left),
         ModeRotation.Rotate180 => new RawRect(
             surfaceSize.Width - localRegion.Right,
             surfaceSize.Height - localRegion.Bottom,
             surfaceSize.Width - localRegion.Left,
             surfaceSize.Height - localRegion.Top),
         ModeRotation.Rotate270 => new RawRect(
-            localRegion.Top,
-            surfaceSize.Height - localRegion.Right,
-            localRegion.Bottom,
-            surfaceSize.Height - localRegion.Left),
+            surfaceSize.Width - localRegion.Bottom,
+            localRegion.Left,
+            surfaceSize.Width - localRegion.Top,
+            localRegion.Right),
         _ => new RawRect(localRegion.Left, localRegion.Top, localRegion.Right, localRegion.Bottom),
     };
 
@@ -263,9 +276,9 @@ internal sealed class DxgiFrameSource : ICaptureFrameSource
 
     private static VideoProcessorRotation ToVideoRotation(ModeRotation rotation) => rotation switch
     {
-        ModeRotation.Rotate90 => VideoProcessorRotation.Rotation270,
+        ModeRotation.Rotate90 => VideoProcessorRotation.Rotation90,
         ModeRotation.Rotate180 => VideoProcessorRotation.Rotation180,
-        ModeRotation.Rotate270 => VideoProcessorRotation.Rotation90,
+        ModeRotation.Rotate270 => VideoProcessorRotation.Rotation270,
         _ => VideoProcessorRotation.Identity,
     };
 
@@ -273,6 +286,12 @@ internal sealed class DxgiFrameSource : ICaptureFrameSource
     {
         ThrowIfDisposed();
         _desktopPixels.CopyTo(destination);
+    }
+
+    public bool TryCompositeCursor(byte[] destination)
+    {
+        _pointer.Composite(destination, _outputSize, new PixelRect(_localX, _localY, _region.Width, _region.Height));
+        return true;
     }
 
     private static (ID3D11Device Device, ID3D11DeviceContext Context, IDXGIOutputDuplication Duplication, PixelRect Bounds, ModeRotation Rotation, string DeviceName) CreateDuplication(PixelRect region)

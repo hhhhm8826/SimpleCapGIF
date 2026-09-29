@@ -1,10 +1,12 @@
 using System.Globalization;
+using System.IO;
 using System.Runtime.ExceptionServices;
 using System.Threading;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using SimpleCapGIF.App;
 using SimpleCapGIF.App.ViewModels;
 using SimpleCapGIF.Core.Models;
@@ -80,6 +82,7 @@ public sealed class LocalizedToolbarLayoutTests
                     Assert.Equal(AppStrings.OpenSavedFile, openResult.ToolTip);
                     Assert.Equal(AppStrings.OpenSavedFile, AutomationProperties.GetName(openResult));
                     Assert.True(openResult.Visibility == Visibility.Visible && openResult.ActualWidth > 0, culture.Name);
+                    VerifyRecovery(toolbar, root, viewModel, culture);
                 }
             }
             catch (Exception exception)
@@ -91,6 +94,33 @@ public sealed class LocalizedToolbarLayoutTests
         thread.Start();
         Assert.True(thread.Join(TimeSpan.FromSeconds(30)), "Localized toolbar test timed out.");
         if (failure is not null) ExceptionDispatchInfo.Capture(failure).Throw();
+    }
+
+    private static void VerifyRecovery(ToolbarWindow toolbar, FrameworkElement root, MainWindowViewModel viewModel, CultureInfo culture)
+    {
+        viewModel.State = CaptureUiState.Recovery;
+        viewModel.NoticeText = AppStrings.Format(AppStrings.RecoveryAvailableFormat, @"C:\Users\Tester\AppData\Local\SimpleCapGIF\Temp\session");
+        root.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+        root.Arrange(new Rect(root.DesiredSize));
+        root.UpdateLayout();
+        var retry = Assert.IsType<Button>(toolbar.FindName("RetrySaveButton"));
+        Assert.Equal(AppStrings.RetrySave, retry.Content);
+        Assert.True(retry.ActualWidth > 0, culture.Name);
+        var retries = 0;
+        toolbar.RetrySaveRequested += (_, _) => retries++;
+        retry.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Assert.Equal(1, retries);
+        Assert.True(root.ActualWidth > 0 && root.ActualWidth <= 600, culture.Name);
+        Assert.True(root.ActualHeight > 0 && root.ActualHeight <= 320, culture.Name);
+        var outputRoot = Environment.GetEnvironmentVariable("SIMPLECAPGIF_UI_VERIFICATION_ROOT");
+        if (string.IsNullOrWhiteSpace(outputRoot)) return;
+        Directory.CreateDirectory(outputRoot);
+        var bitmap = new RenderTargetBitmap((int)Math.Ceiling(root.ActualWidth), (int)Math.Ceiling(root.ActualHeight), 96, 96, PixelFormats.Pbgra32);
+        bitmap.Render(root);
+        var encoder = new PngBitmapEncoder();
+        encoder.Frames.Add(BitmapFrame.Create(bitmap));
+        using var stream = File.Create(Path.Combine(outputRoot, "recovery-" + culture.Name + ".png"));
+        encoder.Save(stream);
     }
 
     private sealed class ToolbarScope : IDisposable

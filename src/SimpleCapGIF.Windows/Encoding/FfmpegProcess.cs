@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using SimpleCapGIF.Windows.Capture;
 
 using SimpleCapGIF.Localization;
 
@@ -29,6 +30,7 @@ internal static class FfmpegProcess
             throw new InvalidOperationException(AppStrings.FfmpegStartFailed);
         }
 
+        OperationDiagnostics.Current?.Track(process, Path.GetFileNameWithoutExtension(executable));
         return process;
     }
 

@@ -1,4 +1,4 @@
-using System.Diagnostics;
+using SimpleCapGIF.Core.Services;
 using SimpleCapGIF.Windows.Capture;
 
 namespace SimpleCapGIF.IntegrationTests;
@@ -6,41 +6,25 @@ namespace SimpleCapGIF.IntegrationTests;
 public sealed class CaptureSchedulingTests
 {
     [Fact]
-    public void FirstFrameSchedulesFromCurrentTimestamp()
+    public void FirstFrameOccupiesTheSessionOrigin()
     {
-        var frameDuration = Stopwatch.Frequency / 5;
-        var currentTimestamp = Stopwatch.Frequency * 10L;
-
-        var nextTimestamp = DxgiCaptureSession.AdvanceFrameSchedule(0, currentTimestamp, frameDuration);
-
-        Assert.Equal(currentTimestamp + frameDuration, nextTimestamp);
+        Assert.Equal(TimeSpan.Zero, CaptureTimeGrid.FrameTime(0, 15));
+        Assert.Equal(0, CaptureTimeGrid.RepeatsBeforeCurrent(TimeSpan.Zero, 0, 15));
     }
 
     [Fact]
-    public void SmallDelayKeepsOriginalCadence()
+    public void ShortStallHoldsPastSlotsRatherThanMovingEarlierEvents()
     {
-        var frameDuration = Stopwatch.Frequency / 5;
-        var previousTimestamp = Stopwatch.Frequency * 10L;
-        var scheduledTimestamp = previousTimestamp + frameDuration;
-        var currentTimestamp = scheduledTimestamp + (Stopwatch.Frequency / 4);
-
-        var nextTimestamp = DxgiCaptureSession.AdvanceFrameSchedule(previousTimestamp, currentTimestamp, frameDuration);
-
-        Assert.Equal(scheduledTimestamp, nextTimestamp);
+        Assert.Equal(2, CaptureTimeGrid.RepeatsBeforeCurrent(TimeSpan.FromMilliseconds(350), 1, 10));
+        Assert.Equal(TimeSpan.FromMilliseconds(300), CaptureTimeGrid.FrameTime(3, 10));
     }
 
     [Fact]
-    public void LargeSchedulerDelayResynchronizesInsteadOfFailing()
+    public void ExactStopBoundaryDoesNotAddTheNextFrame()
     {
-        var frameDuration = Stopwatch.Frequency / 5;
-        var previousTimestamp = Stopwatch.Frequency * 10L;
-        var currentTimestamp = previousTimestamp + frameDuration + Stopwatch.Frequency;
-
-        var nextTimestamp = DxgiCaptureSession.AdvanceFrameSchedule(previousTimestamp, currentTimestamp, frameDuration);
-
-        Assert.Equal(currentTimestamp + frameDuration, nextTimestamp);
+        Assert.Equal(120, CaptureTimeGrid.FramesBeforeStop(TimeSpan.FromSeconds(8), 15));
+        Assert.Equal(240, CaptureTimeGrid.FramesBeforeStop(TimeSpan.FromSeconds(8), 30));
     }
-
     [Fact]
     public void HealthyThroughputDoesNotWarnOrStop()
     {

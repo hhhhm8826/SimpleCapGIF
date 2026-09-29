@@ -46,7 +46,8 @@ public sealed class FfmpegSampleEstimator : ICaptureFrameObserver, IAsyncDisposa
                 _lastEncodeAt is { } lastEncodeAt && elapsed - lastEncodeAt < TimeSpan.FromSeconds(2) ||
                 _encodingTask is { IsCompleted: false }) return;
             _lastEncodeAt = elapsed;
-            var snapshot = _samples.Select(static value => value.ToArray()).ToArray();
+            // Samples are immutable after creation. Retain bounded references; do not clone pixel arrays.
+            var snapshot = _samples.ToArray();
             _encodingTask = Task.Run(() => EncodeSampleSafelyAsync(snapshot, sampleSize, _cancellation.Token), CancellationToken.None);
         }
     }

@@ -50,4 +50,8 @@
   <data name="FileCopied" xml:space="preserve"><value>Datei kopiert</value></data>
   <data name="SavedSizeRetryFormat" xml:space="preserve"><value>✓ {0:0.0} MB · Gespeichert · Kopieren wiederholen</value></data>
   <data name="HotKeyMigrated" xml:space="preserve"><value>F12 wurde durch Ctrl+Shift+R ersetzt. Sie können dies in den Einstellungen ändern.</value></data>
+  <data name="PartialSavedFormat" xml:space="preserve"><value>Teilaufnahme gespeichert ({0:0.0} s). Aufnahme angehalten: {1}</value></data>
+  <data name="RetrySave" xml:space="preserve"><value>Speichern wiederholen</value></data>
+  <data name="RecoveryAvailableFormat" xml:space="preserve"><value>Aufnahme für 24 Stunden in {0} aufbewahrt. Speichern wiederholen oder anderen Ordner wählen. Maximal 3 inaktive Sitzungen / 16 GiB insgesamt; ältere können früher gelöscht werden.</value></data>
+  <data name="RecoveryRetryOnlyFormat" xml:space="preserve"><value>Speichern fehlgeschlagen. Vor dem Schließen erneut versuchen oder anderen Ordner wählen. Die Aufnahme in {0} kann nach dem Schließen nicht aufbewahrt werden.</value></data>
 </root>
