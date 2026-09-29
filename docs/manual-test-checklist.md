@@ -2,6 +2,14 @@
 
 When a check fails, record the Windows version, UI language, monitor layout and scale, capture region, format/preset/FPS, and FFmpeg stderr. Never attach screen pixels or user-file contents to logs.
 
+## v1.0.0-rc.1 qualification record
+
+The local working-tree candidate in `artifacts/verification/v1.0.0/rc-validation-01/verified-artifact/validation.json` passed Core 136/integration 132, one 60-second Soak, and the actual extracted executable's success/missing/modified-runtime checks outside the repository. Its ZIP is 92,396,901 bytes, SHA-256 `a09efab816ea681b5e3ebc9c59de94cef0171b0ce6a7d15b1480048eb99f82bc`; source state is explicitly dirty. These automatic checks do not check the manual boxes below.
+
+Actual HDR desktop fixture measurements used RX 9070 XT, Windows 11 build 26200, DISPLAY1 at 3840×2160/240 Hz/150% DPI. Earlier rotated SDR display evidence and current B/C comparison details are in [performance-baseline.md](performance-baseline.md). This does not qualify a final packaged GUI on all display combinations.
+
+Still unrun: reproducible windowed/borderless/exclusive game measurements and frame-times; integrated GPU; full cursor/DPI/rotation combinations; actual packaged GUI focus/hotkeys/cancel/close races; physical device removal/full disk/access denial; clean Windows 10/11 and old-settings GUI migration. Attach the tested commit and ZIP hash to each future manual result. Hardware checks remain release blockers. No tag or Release was created.
+
 ## Operating systems
 
 - [ ] Fresh portable ZIP on Windows 10 22H2 x64

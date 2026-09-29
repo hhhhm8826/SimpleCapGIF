@@ -28,7 +28,7 @@ Selecting
   → atomic final rename
 ```
 
-The capture and encoding paths do not use unbounded queues. One frame buffer is written to FFmpeg stdin. Two consecutive writes of at least 500 ms abort safely, and FFmpeg stdout/stderr are drained concurrently.
+Application-owned capture and sample buffers are bounded. One frame buffer remains owned until its FFmpeg stdin write completes. Two consecutive writes of at least 500 ms stop capture safely, and FFmpeg stdout/stderr are drained concurrently. External FFmpeg filter memory is separate: the 30-second high-change GIF experiment peaked at 4.62 GB sampled private memory and took 567.21 seconds. App queue bounds do not cap that memory or guarantee fast encoding.
 
 The app waits for the recording-state windows to reach DWM composition before creating Desktop Duplication. It then retains the newest frame during a short initial settling interval. This prevents a transient excluded-window frame from becoming the permanent frame of a static recording.
 
@@ -53,6 +53,12 @@ This is display-referred conversion for natural-looking SDR animation, not an HD
 `HdrToneMappingTests` covers format selection, curve behavior, shader compilation, and shader execution on the D3D11 WARP device. Manual release testing still requires an HDR monitor to check real Desktop Duplication input, highlight detail, color appearance, rotation, cropping, and scaling.
 
 ## Coordinates and DPI
+
+Capture now runs on one synchronous dedicated worker that owns DXGI/D3D creation, calls and disposal. Immediate readback remains: measured Map cost did not justify a staging ring. A monotonic output time grid holds the last frame across short missed slots, limits catch-up to half a second and excludes acquisitions after stop. GIF final delay respects the stop boundary. Buffer budgets and failure policies are detailed in [decisions.md](decisions.md).
+
+System interruption may finalize and verify a partial FFV1 recording; explicit cancellation discards the current session. A failed save retains only the current session's retry/change-folder/discard actions. Active leases prevent cleanup of live recordings; inactive recoverable sessions expire after 24 hours with a three-session/16 GiB cap. This does not implement automatic restoration or a recovery history.
+
+Saving progress is stage-based and guarded by recording generation plus encode-attempt identity. Cancel, retry, close and state transitions invalidate old callbacks. The minimal runtime manifest is embedded in the Windows assembly; application lookup uses only bundled resources. Test fixtures and reference comparisons use separate pinned full tools, never an automatic runtime fallback.
 
 The v0.3.1 region placement record stores a monitor device-interface identity, previous physical bounds, and relative region coordinates. `RegionRestoreService` performs restoration without Win32 or WPF dependencies. A unique identity match preserves relative pixels; resolution changes map the normalized center. Missing or ambiguous identities use the cursor monitor (primary if cursor lookup fails) and center the prior size. Invalid placement data resets independently from recording preferences. Startup always uses region mode; full screen does not overwrite the saved custom region.
 

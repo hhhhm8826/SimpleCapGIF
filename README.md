@@ -14,9 +14,11 @@ SimpleCapGIF is a minimal region recorder for GIF and Animated WebP on Windows 1
   <img src="images/simplecapgif-app.png" alt="SimpleCapGIF two-row recording toolbar" width="720">
 </p>
 
+The repository currently builds an unpublished 1.0.0-rc.1 candidate. Game/GPU and clean-Windows qualification is still pending.
+
 ## Get started
 
-1. Download and extract `SimpleCapGIF-v0.3.1-win-x64.zip`. Keep the `resources` folder next to `SimpleCapGIF.exe`.
+1. Download and extract `SimpleCapGIF-v<version>-win-x64.zip`. Keep the `resources` folder next to `SimpleCapGIF.exe`.
 2. Run `SimpleCapGIF.exe`. On first launch, choose a save folder. Canceling closes the app.
 3. Drag inside the black border to move the region, or use the eight handles to resize it.
 4. Choose GIF/WebP, output size, and FPS from the second toolbar row.
@@ -39,6 +41,8 @@ SimpleCapGIF is a minimal region recorder for GIF and Animated WebP on Windows 1
 
 The last custom region's position and physical-pixel size are restored on restart, even if you did not record. Full screen does not replace that region. If its monitor cannot be uniquely identified, the prior size is centered on the current cursor monitor (or the primary monitor). Resolution changes keep the region within the available display.
 
+Saving shows converting and file-verification stages. Cancel remains available during encoding; a new recording starts after saving finishes. If a system interruption leaves valid recorded data, the app attempts a partial save and reports its shorter duration and interruption. A failed final save offers retry, another folder, or discard for the current recording.
+
 ## Languages
 
 The app follows the Windows UI language when it starts. It supports English, Korean, Japanese, Simplified Chinese, Traditional Chinese, Brazilian Portuguese, Spanish, German, and French. Unsupported languages fall back to English.
@@ -51,11 +55,14 @@ The app follows the Windows UI language when it starts. It supports English, Kor
 - The initial folder picker opens at `%USERPROFILE%\Pictures\SimpleCapGIF` when no saved location exists.
 - Screen pixels and user-file contents are not written to logs.
 
+Inactive recoverable temporary sessions are retained for up to 24 hours, limited to three sessions and 16 GiB total. This is temporary retention, not a recording history or automatic restore feature. Explicit cancellation discards the current session and keeps earlier successful files.
+
 ## Limitations
 
 - A capture region must fit entirely within one monitor.
 - Audio, webcam capture, window tracking, editing, and MP4 export are not included.
 - You can record a display with HDR turned on. SimpleCapGIF automatically adjusts very bright areas for GIF and WebP so they are less likely to look washed out or lose detail. The saved file is SDR.
+- Long, rapidly changing GIFs can take minutes to save and use several GB of memory. The 30 MB estimate is a warning, not a guaranteed size limit.
 - DRM-protected content may appear black.
 
 ## License and development

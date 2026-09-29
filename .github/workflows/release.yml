@@ -1,49 +1,61 @@
 name: release
 
 on:
-  push:
-    tags:
-      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing version tag to validate and publish
+        required: true
+        type: string
+      approve-publication:
+        description: Explicitly approve publishing the validated artifact (hardware checks must be reviewed)
+        required: true
+        default: false
+        type: boolean
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  portable:
+  validate:
+    uses: ./.github/workflows/validate.yml
+    with:
+      ref: ${{ inputs.tag }}
+  publish:
+    needs: validate
+    if: ${{ inputs.approve-publication }}
     runs-on: windows-latest
-    timeout-minutes: 30
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
-      - name: Verify text encoding and line endings
-        shell: pwsh
-        run: ./scripts/verify-text-format.ps1
-      - uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: 10.0.x
-      - name: Package portable build
-        shell: pwsh
-        run: |
-          [xml]$buildProps = Get-Content -LiteralPath ./Directory.Build.props -Raw
-          $version = [string]$buildProps.Project.PropertyGroup.Version
-          $expectedTag = "v$version"
-          if ($env:GITHUB_REF_NAME -ne $expectedTag) {
-            throw "Tag $env:GITHUB_REF_NAME does not match project version $expectedTag."
-          }
-
-          $packagePath = ./scripts/package.ps1 | Select-Object -Last 1
-          "PACKAGE_PATH=$packagePath" >> $env:GITHUB_ENV
-      - name: Upload workflow artifact
-        uses: actions/upload-artifact@v4
+          ref: ${{ inputs.tag }}
+      - uses: actions/download-artifact@v4
         with:
-          name: SimpleCapGIF-portable-${{ github.ref_name }}-win-x64
-          path: ${{ env.PACKAGE_PATH }}
-      - name: Create GitHub Release
+          name: ${{ needs.validate.outputs.artifact-name }}
+          path: verified-artifact
+      - name: Publish the same validated ZIP
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.tag }}
         run: |
-          gh release create $env:GITHUB_REF_NAME $env:PACKAGE_PATH `
-            --title "SimpleCapGIF $env:GITHUB_REF_NAME" `
-            --generate-notes `
-            --latest `
-            --verify-tag
+          $ErrorActionPreference = 'Stop'
+          $proof = Get-Content verified-artifact/validation.json -Raw | ConvertFrom-Json
+          if ($proof.dirty) { throw 'Dirty source cannot be published.' }
+          if ($env:RELEASE_TAG -ne "v$($proof.version)") { throw 'Tag/version mismatch.' }
+          if ($proof.zip -ne "SimpleCapGIF-v$($proof.version)-win-x64.zip") { throw 'ZIP filename/version mismatch.' }
+          $commit = (git rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0 -or $commit -ne $proof.commit) { throw 'Validated commit mismatch.' }
+          $tagRef = 'refs/tags/' + $env:RELEASE_TAG + '^{commit}'
+          $tagCommit = (git rev-parse $tagRef).Trim()
+          if ($LASTEXITCODE -ne 0 -or $tagCommit -ne $proof.commit) { throw 'Existing tag does not identify the validated commit.' }
+          $zip = Join-Path verified-artifact $proof.zip
+          if (-not (Test-Path -LiteralPath $zip -PathType Leaf)) { throw 'Validated ZIP missing.' }
+          if ((Get-FileHash -LiteralPath $zip).Hash.ToLowerInvariant() -ne $proof.zipSha256) { throw 'Validated ZIP hash mismatch.' }
+          if ((Get-FileHash dependencies/ffmpeg-minimal.json).Hash.ToLowerInvariant() -ne $proof.runtimeManifestSha256) { throw 'Runtime manifest mismatch.' }
+          $arguments = @('release','create',$env:RELEASE_TAG,$zip,'--title',"SimpleCapGIF $($env:RELEASE_TAG)",'--generate-notes','--verify-tag')
+          if ($proof.version.Contains('-')) { $arguments += @('--prerelease','--latest=false') } else { $arguments += '--latest' }
+          gh @arguments
+          if ($LASTEXITCODE -ne 0) { throw 'Release publication failed.' }

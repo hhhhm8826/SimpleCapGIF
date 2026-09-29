@@ -1,5 +1,15 @@
 # Decisions
 
+## 2026-09-30 — minimal runtime and final save qualification
+
+Replace the full runtime with the pinned minimal artifact and keep full tools only for fixtures and explicit internal reference comparisons. The embedded minimal manifest governs restore, runtime hashes and packaging; missing or modified bundled tools fail without CWD/PATH/environment fallback. Ship matching source archives, notices and rebuild inputs. The older full-runtime distribution decision below is historical. The FFmpeg source commit remains fixed, but the compiler changed from GCC 15.2.0 to MinGW 13.2.0; measured differences cannot be attributed solely to component removal. Bit-identical reproduction remains untested.
+
+For time-grid GIFs, set only the final frame delay to the remaining stop interval, with a two-centisecond minimum required by the pinned demuxer. Keep preceding PTS and existing verifier tolerances unchanged. The repeated-session test exposed the previous tail error; GIF/WebP regression cases now cover every supported FPS. Legacy non-grid sessions retain their existing timing behavior.
+
+Show saving/converting/verifying stages without invented percentages. Completion follows verification and final rename. Attempt identities invalidate queued progress after cancel, retry or session changes; explicit encoding cancel remains available. Long GIF work is not declared failed merely because it is slow: the 30-second high-change diagnostic needed 567.21 seconds and about 4.62 GB sampled FFmpeg private memory.
+
+Local and CI validation use the same script and retain the exact tested ZIP with commit/hash evidence. Publication requires separate manual approval, an existing matching tag, a clean source state and the validated artifact. Prereleases cannot become stable latest. The workflow has not been run on GitHub and the required hardware matrix remains open.
+
 ## 2026-09-30 — failed-save recovery lifetime
 
 Treat user cancel and system interruption separately. A stopped system-failure capture may close FFV1 with EOF, then decode/count/validate the intermediate within ten seconds before encoding a partial result. Its duration is the submitted frame count on the output grid, excluding the stall and finalization time. Never label a corrupt/nonzero-exit intermediate as recovered.

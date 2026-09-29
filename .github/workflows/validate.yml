@@ -1,0 +1,46 @@
+name: validated portable artifact
+
+on:
+  workflow_call:
+    inputs:
+      ref:
+        required: false
+        type: string
+        default: ''
+    outputs:
+      artifact-name:
+        value: ${{ jobs.validate.outputs.artifact-name }}
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    outputs:
+      artifact-name: ${{ steps.identity.outputs.name }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Build, test, package and run extracted app
+        shell: pwsh
+        run: ./scripts/validate.ps1
+      - id: identity
+        shell: pwsh
+        run: '"name=verified-portable-${{ github.run_id }}-${{ github.run_attempt }}" >> $env:GITHUB_OUTPUT'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.identity.outputs.name }}
+          path: artifacts/validation/verified-artifact/*
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: validation-logs-${{ github.run_id }}-${{ github.run_attempt }}
+          path: artifacts/validation/*.log
+          if-no-files-found: warn

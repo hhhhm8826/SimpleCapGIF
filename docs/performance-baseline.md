@@ -1,5 +1,7 @@
 # v1.0.0 performance comparison
 
+이 문서는 단계별 측정 기록이다. 초반의 pending/미실행은 당시 상태이며, 최신 결과는 아래 RC·B/C 비교 절을 따른다. 실제 게임·내장 GPU 및 전체 하드웨어 매트릭스는 여전히 미실행이다.
+
 ## Scope and controls
 
 Stage A is tag `v0.3.1`, commit `e3aa199b1a301933346387067385d702b5a70f4a`. The initial worktree was clean. The benchmark harness is additive and does not change the capture or encoder implementations. Stage B must retain A's exact FFmpeg/ffprobe binaries. Stage C changes only the runtime toolchain after B is recorded. No speed or size reduction target has yet been declared achieved.
@@ -120,3 +122,53 @@ Median stage totals (800 / 720, ms): MapWait 45.075 / 107.356; cursor 0.0487 / 0
 - `artifacts/verification/v1.0.0/B-timeline/hdr720/output/desktop-results.json`: SHA-256 `1F19CCC464C8496082DD90D571E3E04D96391849D68F848AAD10C3CFB7CBD52C`.
 
 JSON timing is authoritative; console output evaluates the same running timer after writing JSON and is approximately one millisecond later.
+## Minimal runtime lifetime and high-load observations
+
+These are synthetic source qualification runs, not a B-to-C speed comparison or a GPU/game measurement. Production scheduler, estimator, FFV1, encoder, verification and cleanup are used. Quality, FPS and dimensions were not reduced.
+
+- Twenty consecutive one-second 800x450/15 FPS recordings alternating GIF/WebP passed after the GIF stop-tail correction. Post-disposal app private bytes ranged 18,251,776–30,601,216; handles 298–313; maximum temporary capture 3,706,916 bytes. Every session directory and runtime child was gone after disposal. `C-minimal/stress-02/results.json` SHA-256: 5ABB00B2579E731304CF9EC3DE70D31337194DF9E86A4CEF57AA77CDF314097D.
+- The following 30-second GIF attempt hit the five-minute diagnostic watchdog. It is a failed run, retained in stress-02; it is not counted as high-load success.
+- Focused retry stress-high-01 used a fifteen-minute diagnostic watchdog and completed both formats. Capture: 1280x720, 30 FPS, 901 frames, actual stop 30.0172879 seconds, FFV1 temporary file 532,951,061 bytes. No session directory or child process remained after disposal.
+
+| Output | Encode + production verification | Output bytes |
+|---|---:|---:|
+| WebP | 48,976.42 ms | 39,808,278 |
+| GIF | 567,211.90 ms | 193,326,810 |
+
+Maximum sampled process private bytes across this high-load run: app 278,794,240; FFV1 106,582,016; final-encoding FFmpeg 4,624,769,024; ffprobe 6,520,832. Peak sampled handles respectively 313, 275, 360, 91. Sampling is every 100 ms and can miss brief peaks. App post-disposal private bytes were 278,765,568 with 199,186,488 managed bytes before any forced GC; no forced GC was used. The final encoder's memory/latency cost is substantial and is not bounded by the application's small queues. Completion with cleanup is not proof of low memory use or acceptable interactive latency.
+
+Results: `artifacts/verification/v1.0.0/C-minimal/stress-high-01/results.json`, SHA-256 796473A9CA09BD221082019AC41C6AAF4644E00A5845BEC5FAA3F9FC85D312C8; resource-summary.json and per-operation diagnostics alongside it. These observations do not establish a performance improvement; matched B-to-C measurements remain required. The 30 MB requirement applies to the specified eight-second baseline fixtures, not this longer high-change input.
+
+## Matched B-to-C encoder comparison
+
+One warmup plus three measured repetitions per tool/profile, alternating B/C order on each repetition. Both sides execute the same current production encoder and stop-tail correction with time-grid sessions, diagnostics off, the exact same existing A/encoding-02 MKV bytes, dimensions/FPS/eight-second duration and quality. Hash-pinned reference and minimal toolchains are verified before running. This measures encoding + production verification + rename, not desktop capture or game frame times. GCC also changes (15.2.0 reference vs Ubuntu MinGW 13.2.0 minimal), so differences cannot be attributed solely to deleting components.
+
+| Profile | B median ms (min–max) | C median ms (min–max) | C vs B |
+|---|---:|---:|---:|
+| static GIF | 149.66 (139.77–150.18) | 117.73 (116.32–118.43) | -21.33% |
+| static WebP | 175.44 (151.13–184.72) | 131.98 (128.15–134.38) | -24.77% |
+| scroll GIF | 426.76 (424.65–552.06) | 461.48 (428.49–481.47) | +8.13% |
+| scroll WebP | 2175.46 (2158.00–2222.01) | 2088.36 (1939.30–2097.37) | -4.00% |
+| transitions GIF | 296.87 (290.09–345.87) | 286.11 (255.00–296.18) | -3.62% |
+| transitions WebP | 904.61 (847.77–953.13) | 822.68 (761.91–888.73) | -9.06% |
+
+Every output passed production verification. Within each profile, all eight B/C outputs (including warmups) have the same byte hash and size, providing exact output equality on these six fixtures. This does not establish universal visual quality or performance. Report the slower scroll GIF and overlapping ranges alongside improvements; no overall game/capture-speed claim is made.
+
+Evidence: artifacts/verification/v1.0.0/C-minimal/compare-01/results.json, SHA-256 B45608DEB9A9BE8EF331D9B9D4CE31A170F5F9E49BF7DC86602D5B424D18A8AC; summary.json and comparison-build-01.log. Reference access is explicit and internal to benchmark/test callers; ordinary app resolution still only accepts the minimal manifest and cannot fall back to reference binaries.
+
+## Current-code B/C HDR desktop comparison — 2026-09-30
+
+Same current capture/encoder code (including GIF stop-tail correction), pinned full B versus minimal C, WebP, eight seconds, one warmup plus three measurements. RX 9070 XT / driver 32.0.31041.1004, Windows 11 build 26200, DISPLAY1 HDR 3840×2160 at 240 Hz and 150% DPI, high-performance power plan; cursor and sampling enabled, diagnostics enabled on both. This captures an owned moving WPF fixture through actual DXGI, not a game. Compiler differences remain as documented above.
+
+The first B800 batch in `C-minimal/desktop-compare-01` contained a 73-frame/4.8666666-second partial result. Its original benchmark returned zero despite the short recording: **that batch is not a valid complete performance comparison**. Exact interruption reason was not serialized by that version, so it cannot be reconstructed confidently. Its raw `summary.json` includes the short run and must not be used to claim improvement. Evidence remains untouched. The benchmark now records StopReason/completeness and fails after preserving evidence if duration or completion differs from the requested profile. `desktop-compare-02` reran both 800×450 tools; all warmup/measured runs completed with StopReason=Completed.
+
+| Profile | B stop→saved median (range), ms | C median (range), ms | C median difference |
+|---|---:|---:|---:|
+| 800×450, 15 FPS | 878.74 (867.76–888.74) | 791.48 (781.88–795.29) | -9.93% |
+| 1280×720, 30 FPS | 2829.94 (2827.66–2899.48) | 2645.80 (2598.92–2691.88) | -6.51% |
+
+All measured 800 profiles had 121 frames and 8.0017–8.0157 seconds; 720 profiles had 241 frames and 8.0024–8.0222 seconds. Each output passed the production WebP verifier. Independent full-tool decoding of C720/run-1 showed the expected fixture text/background/orange moving block in the correct region; this is visual region confirmation, not a colorimetric HDR-quality score or every-frame comparison. Unlike the fixed-input encoding experiment, these live captures have different pixels/timing and are not claimed byte-identical. Batch order was B800→C800, then C720→B720 in the first attempt; the 800 retry was B→C. Three runs and one GPU cannot establish universal speed gains.
+
+Sampled private peaks across all operations including warmup (bytes): app B800/C800 166,588,416/170,344,448; B720/C720 173,903,872/176,197,632. Final/sample FFmpeg B800/C800 70,983,680/52,211,712; B720/C720 137,560,064/123,969,536. FFV1 B800/C800 55,545,856/40,849,408; B720/C720 111,779,840/97,095,680. These 100-ms sampled peaks are not hard memory bounds and the app also hosts the WPF fixture.
+
+Qualified evidence: `artifacts/verification/v1.0.0/C-minimal/desktop-compare-02/qualified-summary.json`, SHA-256 `cd75b831f1760c88a36662ad32e71bfa3e9315f79e14f5144660ed1921dff1f6`; includes original result hashes, exact tool hashes/paths and resource peaks. The 720 records remain in desktop-compare-01; the retry does not replace them. Game frame-times and integrated-GPU comparisons remain unrun.
