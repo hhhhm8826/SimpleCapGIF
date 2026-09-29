@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param([string]$Configuration = 'Release')
+param([string]$Configuration = 'Release', [string]$OutputRoot)
 
 $ErrorActionPreference = 'Stop'
 $repoRoot = Split-Path -Parent $PSScriptRoot
@@ -11,16 +11,17 @@ $packageName = "SimpleCapGIF-v$appVersion-win-x64"
 $dotnet = (Get-Command dotnet -ErrorAction SilentlyContinue).Source
 if ([string]::IsNullOrWhiteSpace($dotnet) -and (Test-Path 'C:\Program Files\dotnet\dotnet.exe')) { $dotnet = 'C:\Program Files\dotnet\dotnet.exe' }
 if ([string]::IsNullOrWhiteSpace($dotnet)) { throw '.NET 10 SDK was not found.' }
-$ffmpegBin = & (Join-Path $PSScriptRoot 'fetch-ffmpeg.ps1')
-& (Join-Path $PSScriptRoot 'verify-ffmpeg.ps1') -BinRoot $ffmpegBin
+$ffmpegBin = & (Join-Path $PSScriptRoot 'fetch-ffmpeg.ps1') -Minimal
+& (Join-Path $PSScriptRoot 'verify-ffmpeg.ps1') -Minimal -BinRoot $ffmpegBin
 
 $packageRoot = Join-Path $repoRoot 'artifacts\package'
+if (-not [string]::IsNullOrWhiteSpace($OutputRoot)) { $packageRoot = [IO.Path]::GetFullPath($OutputRoot) }
 $publishRoot = Join-Path $packageRoot $packageName
 $publishStagingRoot = Join-Path $packageRoot "$packageName.publish"
 $zipPath = Join-Path $packageRoot "$packageName.zip"
-if (Test-Path -LiteralPath $publishRoot) { Remove-Item -LiteralPath $publishRoot -Recurse -Force }
-if (Test-Path -LiteralPath $publishStagingRoot) { Remove-Item -LiteralPath $publishStagingRoot -Recurse -Force }
-if (Test-Path -LiteralPath $zipPath) { Remove-Item -LiteralPath $zipPath -Force }
+foreach ($existing in @($publishRoot, $publishStagingRoot, $zipPath)) {
+    if (Test-Path -LiteralPath $existing) { throw "Package evidence already exists; select a fresh -OutputRoot: $existing" }
+}
 New-Item -ItemType Directory -Force -Path $publishRoot | Out-Null
 
 try {
@@ -47,7 +48,7 @@ try {
     Copy-Item -LiteralPath $stagedExe -Destination $publishedExe
     $versionInfo = (Get-Item -LiteralPath $publishedExe).VersionInfo
     if ($versionInfo.ProductVersion -ne $appVersion) { throw "Unexpected product version: $($versionInfo.ProductVersion)" }
-    if ($versionInfo.FileVersion -ne "$appVersion.0") { throw "Unexpected file version: $($versionInfo.FileVersion)" }
+    if ($versionInfo.FileVersion -ne [string]$buildProps.Project.PropertyGroup.FileVersion) { throw "Unexpected file version: $($versionInfo.FileVersion)" }
 
     $resourcesRoot = Join-Path $publishRoot 'resources'
     $ffmpegDestination = Join-Path $resourcesRoot 'ffmpeg'
@@ -55,6 +56,11 @@ try {
     Copy-Item -LiteralPath (Join-Path $ffmpegBin 'ffmpeg.exe'), (Join-Path $ffmpegBin 'ffprobe.exe') -Destination $ffmpegDestination
     $ffmpegRoot = Split-Path -Parent $ffmpegBin
     Copy-Item -LiteralPath (Join-Path $ffmpegRoot 'LICENSE.txt') -Destination (Join-Path $ffmpegDestination 'LICENSE.txt')
+    foreach ($directory in @('licenses', 'sources', 'rebuild')) {
+        Copy-Item -LiteralPath (Join-Path $ffmpegRoot $directory) -Destination $ffmpegDestination -Recurse
+    }
+    Copy-Item -LiteralPath (Join-Path $repoRoot 'dependencies/ffmpeg-minimal.json') -Destination (Join-Path $ffmpegDestination 'manifest.json')
+    & (Join-Path $PSScriptRoot 'verify-ffmpeg.ps1') -Minimal -BinRoot $ffmpegDestination
 
     $packageDocs = Join-Path $resourcesRoot 'docs'
     New-Item -ItemType Directory -Force -Path $packageDocs | Out-Null
@@ -81,7 +87,7 @@ try {
     Compress-Archive -Path (Join-Path $publishRoot '*') -DestinationPath $zipPath -CompressionLevel Optimal
 }
 finally {
-    if (Test-Path -LiteralPath $publishStagingRoot) { Remove-Item -LiteralPath $publishStagingRoot -Recurse -Force }
+    # Keep staged files for diagnosis and avoid deleting prior build evidence.
 }
 
 Write-Output $zipPath

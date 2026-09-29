@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "purpose": "Fixed v0.3.1 full toolchain for fixture generation and explicit benchmarks only; never a packaged fallback",
+  "ffmpegSourceVersion": "n8.1.2-31-g8c9502e9b0-20260726",
+  "artifact": { "sha256": "923522df4e21c84cf6bd533ad690ea9b134087b38a95535a35abd786c25445c9" },
+  "outputs": {
+    "ffmpeg.exe": { "bytes": 113534976, "sha256": "e674aa31bc9e6f56f955c7ce87a194a5f949f67545b59f723f155053acb1269d" },
+    "ffprobe.exe": { "bytes": 113329152, "sha256": "ac9bf61f6f6f642e7f655e86ff60c7fe5670eebd16c18de3a9bbf81af03c50db" }
+  }
+}

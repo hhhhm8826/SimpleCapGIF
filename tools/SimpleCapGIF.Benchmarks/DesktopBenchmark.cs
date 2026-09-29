@@ -28,10 +28,10 @@ internal static partial class DesktopBenchmark
     [return: MarshalAs(UnmanagedType.Bool)]
     private static partial bool SetWindowPos(nint window, nint after, int x, int y, int width, int height, uint flags);
 
-    internal static Task RunAsync(string[] args)
+    internal static Task RunAsync(string[] args, bool reference = false)
     {
         if (args.Length is < 6 or > 7) throw new ArgumentException("--desktop <runtime-root> <new-output-dir> <width> <height> <fps> <seconds> [monitor-device-name]");
-        var toolchain = FfmpegToolchain.Resolve(Path.GetFullPath(args[0]));
+        var toolchain = reference ? FfmpegToolchain.ResolveReferenceForComparison(Path.GetFullPath(args[0])) : FfmpegToolchain.Resolve(Path.GetFullPath(args[0]));
         var output = Path.GetFullPath(args[1]);
         if (Directory.Exists(output)) throw new IOException("Use a fresh output directory.");
         var width = int.Parse(args[2], CultureInfo.InvariantCulture);
@@ -83,13 +83,17 @@ internal static partial class DesktopBenchmark
                         var recorded = await capture.StopAsync(timeout.Token);
                         var finalizeMs = stop.Elapsed.TotalMilliseconds;
                         var result = await new FfmpegAnimationEncoder(toolchain, AnimationFormat.WebP).EncodeAsync(recorded, Path.Combine(sessionPath, "result.webp"), null, timeout.Token);
-                        rows.Add(new { iteration, warmup = iteration == 0, startMs, finalizeMs, stopToSavedMs = stop.Elapsed.TotalMilliseconds, recorded.FrameCount, duration = recorded.Duration.TotalSeconds, result.Bytes });
+                        var complete = recorded.StopReason == CaptureStopReason.Completed
+                            && Math.Abs(recorded.Duration.TotalSeconds - seconds) <= 1d / fps + 0.1;
+                        rows.Add(new { iteration, warmup = iteration == 0, complete, stopReason = recorded.StopReason.ToString(), startMs, finalizeMs, stopToSavedMs = stop.Elapsed.TotalMilliseconds, recorded.FrameCount, duration = recorded.Duration.TotalSeconds, result.Bytes });
                         await File.WriteAllTextAsync(Path.Combine(output, "desktop-results.json"), JsonSerializer.Serialize(new
                         {
                             scope = "Real DXGI capture of an app-owned synthetic WPF window; not a game benchmark",
-                            width, height, fps, seconds, monitor = monitor.DeviceName, dpi = monitor.DpiX, hdr = MonitorService.IsHdrEnabled(monitor), rows,
+                            width, height, fps, seconds, monitor = monitor.DeviceName, dpi = monitor.DpiX, hdr = MonitorService.IsHdrEnabled(monitor),
+                            runtime = toolchain.Root, reference, rows,
                         }, JsonOptions));
                         Console.WriteLine($"Desktop run {iteration}: {recorded.FrameCount} frames / {recorded.Duration.TotalSeconds:F3}s; stop-to-saved {stop.Elapsed.TotalMilliseconds:F2} ms");
+                        if (!complete) throw new InvalidDataException($"Desktop comparison did not complete its requested duration: {recorded.StopReason}, {recorded.Duration.TotalSeconds:F3}s. Evidence retained; do not treat this as a successful performance sample.");
                     }
                     completion.TrySetResult();
                 }

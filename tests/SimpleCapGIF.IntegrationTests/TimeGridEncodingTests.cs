@@ -55,7 +55,7 @@ public sealed class TimeGridEncodingTests
             Assert.Equal("settb=AVTB,setpts=PTS", FfmpegAnimationEncoder.CreateTimingFilter(session with { Duration = TimeSpan.FromSeconds(0.95) }));
             var gif = Path.Combine(directory, "result.gif");
             await new FfmpegAnimationEncoder(toolchain, AnimationFormat.Gif).EncodeAsync(session, gif, null, CancellationToken.None);
-            using var decoder = FfmpegProcess.Start(toolchain.FfmpegPath, ["-v", "error", "-i", gif, "-fps_mode", "passthrough", "-f", "rawvideo", "-pix_fmt", "bgra", "pipe:1"], false);
+            using var decoder = FfmpegProcess.Start(FixtureTools.FfmpegPath, ["-v", "error", "-i", gif, "-fps_mode", "passthrough", "-f", "rawvideo", "-pix_fmt", "bgra", "pipe:1"], false);
             var decoderError = decoder.StandardError.ReadToEndAsync();
             using var decoded = new MemoryStream();
             await decoder.StandardOutput.BaseStream.CopyToAsync(decoded);

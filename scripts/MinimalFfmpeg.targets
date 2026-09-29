@@ -1,0 +1,15 @@
+<Project>
+  <Target Name="PrepareFfmpeg" BeforeTargets="Build" Condition="'$(DesignTimeBuild)' != 'true'">
+    <Exec Command="powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File &quot;$(MSBuildThisFileDirectory)fetch-ffmpeg.ps1&quot; -Minimal" ConsoleToMSBuild="true" StandardOutputImportance="Low">
+      <Output TaskParameter="ConsoleOutput" PropertyName="FfmpegBinRoot" />
+    </Exec>
+    <Exec Command="powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File &quot;$(MSBuildThisFileDirectory)verify-ffmpeg.ps1&quot; -Minimal -BinRoot &quot;$(FfmpegBinRoot)&quot;" />
+  </Target>
+  <Target Name="CopyFfmpegToOutput" AfterTargets="Build" DependsOnTargets="PrepareFfmpeg" Condition="'$(DesignTimeBuild)' != 'true'">
+    <ItemGroup>
+      <FfmpegRuntimeFile Include="$(FfmpegBinRoot)\ffmpeg.exe;$(FfmpegBinRoot)\ffprobe.exe;$(FfmpegBinRoot)\..\LICENSE.txt" />
+    </ItemGroup>
+    <MakeDir Directories="$(TargetDir)resources\ffmpeg" />
+    <Copy SourceFiles="@(FfmpegRuntimeFile)" DestinationFolder="$(TargetDir)resources\ffmpeg" SkipUnchangedFiles="true" />
+  </Target>
+</Project>

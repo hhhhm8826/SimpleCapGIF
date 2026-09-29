@@ -1,7 +1,13 @@
 [CmdletBinding()]
-param([switch]$Force)
+param([switch]$Force, [switch]$Minimal)
 
 $ErrorActionPreference = 'Stop'
+
+if ($Minimal) {
+    if ($Force) { throw 'Minimal artifacts are immutable; use a fresh restore destination instead of Force.' }
+    & (Join-Path $PSScriptRoot 'restore-minimal-ffmpeg.ps1')
+    return
+}
 
 function Get-Sha256([string]$Path) {
     $stream = [System.IO.File]::OpenRead($Path)

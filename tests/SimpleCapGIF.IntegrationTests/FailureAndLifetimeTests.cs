@@ -65,7 +65,7 @@ public sealed class FailureAndLifetimeTests
         await toolchain.VerifyAsync();
         using var process = FfmpegProcess.Start(
             toolchain.FfmpegPath,
-            ["-hide_banner", "-loglevel", "error", "-f", "rawvideo", "-pixel_format", "bgra", "-video_size", "160x90", "-framerate", "5", "-i", "pipe:0", "-f", "null", "-"],
+            ["-hide_banner", "-loglevel", "error", "-f", "rawvideo", "-pixel_format", "bgra", "-video_size", "160x90", "-framerate", "5", "-i", "pipe:0", "-c:v", "ffv1", "-f", "matroska", "pipe:1"],
             redirectInput: true);
         using var cancellation = new CancellationTokenSource(TimeSpan.FromMilliseconds(150));
 
@@ -83,7 +83,7 @@ public sealed class FailureAndLifetimeTests
             var toolchain = FfmpegToolchain.Resolve();
             await toolchain.VerifyAsync();
             var video = Path.Combine(directory, "capture.mkv");
-            await GenerateFixtureAsync(toolchain.FfmpegPath, video, durationSeconds: 12);
+            await GenerateFixtureAsync(FixtureTools.FfmpegPath, video, durationSeconds: 12);
             var destination = Path.Combine(directory, "cancelled.gif");
             var session = new RecordedSession(video, new PixelSize(800, 450), 30, TimeSpan.FromSeconds(12), 360);
             using var cancellation = new CancellationTokenSource(TimeSpan.FromMilliseconds(75));

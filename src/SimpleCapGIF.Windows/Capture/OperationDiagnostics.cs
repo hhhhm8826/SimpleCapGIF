@@ -216,6 +216,7 @@ internal sealed class OperationDiagnostics : IDisposable
         private double? _cpuMs;
         private long? _privateBytes;
         private long? _workingSet;
+        private int? _handles;
         internal void Sample()
         {
             try
@@ -226,10 +227,11 @@ internal sealed class OperationDiagnostics : IDisposable
                 _cpuMs = cpu - _initialCpu.Value;
                 _privateBytes = Math.Max(_privateBytes ?? 0, process.PrivateMemorySize64);
                 _workingSet = Math.Max(_workingSet ?? 0, process.WorkingSet64);
+                _handles = Math.Max(_handles ?? 0, process.HandleCount);
                 _samples++;
             }
             catch (Exception exception) when (exception is InvalidOperationException or System.ComponentModel.Win32Exception or NotSupportedException) { }
         }
-        internal object Snapshot() => new { role, samples = _samples, cpuMs = _cpuMs, sampledPeakPrivateBytes = _privateBytes, sampledPeakWorkingSetBytes = _workingSet };
+        internal object Snapshot() => new { role, samples = _samples, cpuMs = _cpuMs, sampledPeakPrivateBytes = _privateBytes, sampledPeakWorkingSetBytes = _workingSet, sampledPeakHandles = _handles };
     }
 }

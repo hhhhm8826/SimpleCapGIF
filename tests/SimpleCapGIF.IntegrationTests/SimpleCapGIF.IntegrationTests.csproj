@@ -20,4 +20,12 @@
   <ItemGroup>
     <Using Include="Xunit" />
   </ItemGroup>
+  <Import Project="../../scripts/MinimalFfmpeg.targets" />
+  <Target Name="CopyFixtureTools" AfterTargets="Build" Condition="'$(DesignTimeBuild)' != 'true'">
+    <Exec Command="powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File &quot;$(MSBuildProjectDirectory)\..\..\scripts\fetch-ffmpeg.ps1&quot;" ConsoleToMSBuild="true" StandardOutputImportance="Low">
+      <Output TaskParameter="ConsoleOutput" PropertyName="FixtureBinRoot" />
+    </Exec>
+    <MakeDir Directories="$(TargetDir)fixture-tools" />
+    <Copy SourceFiles="$(FixtureBinRoot)\ffmpeg.exe" DestinationFolder="$(TargetDir)fixture-tools" SkipUnchangedFiles="true" />
+  </Target>
 </Project>

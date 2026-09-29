@@ -102,7 +102,7 @@ public sealed class CaptureOwnershipTests
             Assert.False(source.UsedPoolThread);
             Assert.True(source.DisposedByOwner);
             // Decode the actual lossless intermediate, including any stop-tail repeats.
-            using var decoder = FfmpegProcess.Start(FfmpegToolchain.Resolve().FfmpegPath,
+            using var decoder = FfmpegProcess.Start(FixtureTools.FfmpegPath,
                 ["-v", "error", "-i", recorded.TemporaryVideoPath, "-f", "rawvideo", "-pix_fmt", "bgra", "pipe:1"], false);
             var error = decoder.StandardError.ReadToEndAsync();
             using var pixels = new MemoryStream();

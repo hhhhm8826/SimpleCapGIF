@@ -2,21 +2,22 @@
 
 SimpleCapGIF 자체 소스 코드는 MIT License로 배포됩니다. 아래 구성 요소는 각각의 라이선스를 따릅니다.
 
-## FFmpeg
+## FFmpeg and libwebp
 
-- Version: `n8.1.2-31-g8c9502e9b0-20260726`
-- Build: BtbN `ffmpeg-n8.1.2-31-g8c9502e9b0-win64-lgpl-8.1.zip`
-- Mirrored binary release: <https://github.com/hhhhm8826/SimpleCapGIF/releases/tag/ffmpeg-n8.1.2-31-g8c9502e9b0-20260726>
-- Archive SHA-256: `923522df4e21c84cf6bd533ad690ea9b134087b38a95535a35abd786c25445c9`
-- `ffmpeg.exe` SHA-256: `e674aa31bc9e6f56f955c7ce87a194a5f949f67545b59f723f155053acb1269d`
-- `ffprobe.exe` SHA-256: `ac9bf61f6f6f642e7f655e86ff60c7fe5670eebd16c18de3a9bbf81af03c50db`
-- Corresponding FFmpeg source: <https://git.ffmpeg.org/gitweb/ffmpeg.git/commit/8c9502e9b0>
-- Build project: <https://github.com/BtbN/FFmpeg-Builds>
-- License: GNU Lesser General Public License 3.0
+- Runtime: `n8.1.2-31-g8c9502e9b0-SimpleCapGIF-minimal-1` (FFmpeg/ffprobe).
+- FFmpeg source commit: `8c9502e9b048e21e1cae96477e338ac0635645ba`.
+- libwebp source commit: `733c91e461c18cf1127c9ed0a80dccbcfed599d3`.
+- Compiler: Ubuntu MinGW GCC 13.2.0, generic x86-64 with runtime CPU dispatch.
+- Pinned source/tool/build/output manifest: `resources/ffmpeg/manifest.json` in the portable package; `dependencies/ffmpeg-minimal.json` in the repository.
+- FFmpeg license: LGPLv3; complete LGPLv3 text is `resources/ffmpeg/LICENSE.txt`, with referenced GPLv3 terms under `resources/ffmpeg/licenses`.
+- libwebp: BSD license, AUTHORS and PATENTS notices under `resources/ffmpeg/licenses`.
+- MinGW runtime copyright and GCC runtime-exception/copyright notices are also included under `resources/ffmpeg/licenses`.
 
-배포 빌드는 `--enable-gpl`, `--enable-nonfree`, `--enable-libx264`, `--enable-libx265`를 사용하지 않습니다. `--enable-libwebp`를 사용하며 FFV1, GIF, palettegen, paletteuse, libwebp 애니메이션 인코더를 포함합니다. 정확한 전체 configure 문자열은 배포본의 `ffmpeg -version` 출력과 `ffmpeg/LICENSE.txt`에서 확인할 수 있습니다.
+The package includes the actual corresponding FFmpeg and libwebp source archives in `resources/ffmpeg/sources`, and build-input manifest, rebuild script and instructions in `resources/ffmpeg/rebuild`. No source patches are applied. Source/tool archives are hash-pinned. Rebuild instructions describe the host/tool dependencies; bit-identical reproduction has not been verified.
 
-FFmpeg는 SimpleCapGIF과 별개의 저작물이며 SimpleCapGIF의 MIT License가 적용되지 않습니다. Portable ZIP에는 FFmpeg 원본 `LICENSE.txt`가 포함됩니다.
+The build excludes `--enable-gpl`, `--enable-nonfree`, x264 and x265. Required FFV1, GIF, animated WebP, palette/scaling filters and ffprobe verification remain enabled. The exact configuration can be inspected with the included `ffmpeg.exe -version`. Imported DLLs in the qualified candidate are Windows system components: bcrypt.dll, KERNEL32.dll, msvcrt.dll and SHELL32.dll.
+
+FFmpeg and libwebp are separate works; SimpleCapGIF's MIT license does not replace their terms. The full reference FFmpeg used only for test fixture generation/comparison is not included in the portable ZIP.
 
 ## Vortice.Windows
 

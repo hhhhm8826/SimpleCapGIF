@@ -7,9 +7,59 @@ using SimpleCapGIF.Core.Geometry;
 using SimpleCapGIF.Core.Models;
 using SimpleCapGIF.Windows.Encoding;
 
-if (args.Length > 0 && args[0] == "--desktop")
+if (args.Length > 0 && args[0] == "--compare")
 {
-    try { await DesktopBenchmark.RunAsync(args[1..]); }
+    if (args.Length != 5) throw new ArgumentException("--compare <reference-root> <minimal-root> <fixed-fixtures> <fresh-output-directory>");
+    await ToolComparison.RunAsync(args[1..]);
+    return;
+}
+
+if (args.Length > 0 && args[0] is "--stress" or "--stress-high")
+{
+    if (args.Length != 2) throw new ArgumentException("Usage: --stress <fresh-output-directory>");
+    try { await StressBenchmark.RunAsync(Path.GetFullPath(args[1]), highOnly: args[0] == "--stress-high"); }
+    catch (Exception error) { Console.Error.WriteLine(error); Environment.ExitCode = 1; }
+    return;
+}
+
+if (args.Length > 0 && args[0] == "--verify-smoke")
+{
+    if (args.Length != 3) throw new ArgumentException("Usage: --verify-smoke <smoke-output-directory> <reference-tool-root>");
+    var tools = FfmpegToolchain.ResolveReferenceForComparison(Path.GetFullPath(args[2]));
+    await tools.VerifyAsync();
+    var output = Path.GetFullPath(args[1]);
+    var expected = new RecordedSession(Path.Combine(output, "capture.mkv"), new PixelSize(64, 32), 10, TimeSpan.FromSeconds(1), 10) { UsesTimeGrid = true };
+    foreach (var name in new[] { "candidate", "reference" })
+    {
+        await AnimationFileVerifier.VerifyAsync(tools, AnimationFormat.Gif, Path.Combine(output, name + ".gif"), expected, CancellationToken.None);
+        await AnimationFileVerifier.VerifyAsync(tools, AnimationFormat.WebP, Path.Combine(output, name + ".webp"), expected, CancellationToken.None);
+    }
+    var normalized = Path.Combine(output, "candidate-static-normalized.webp");
+    File.Copy(Path.Combine(output, "candidate-static.webp"), normalized);
+    await AnimatedWebPNormalizer.EnsureAnimatedAsync(normalized, expected, CancellationToken.None);
+    await AnimationFileVerifier.VerifyAsync(tools, AnimationFormat.WebP, normalized, expected, CancellationToken.None);
+    using var smoke = JsonDocument.Parse(await File.ReadAllTextAsync(Path.Combine(output, "smoke-results.json")));
+    foreach (var item in smoke.RootElement.GetProperty("outputs").EnumerateArray())
+    {
+        var name = item.GetProperty("tool").GetString() + "." + item.GetProperty("format").GetString();
+        var actual = Convert.ToHexString(SHA256.HashData(await File.ReadAllBytesAsync(Path.Combine(output, name))));
+        if (actual != item.GetProperty("sha256").GetString()) throw new InvalidDataException("Smoke output changed before production verification: " + name);
+    }
+    await File.WriteAllTextAsync(Path.Combine(output, "production-verification.json"), JsonSerializer.Serialize(new
+    {
+        scope = "Production file verification only, not a packaged-runtime test",
+        ffmpegSha256 = smoke.RootElement.GetProperty("ffmpegSha256").GetString(),
+        ffprobeSha256 = smoke.RootElement.GetProperty("ffprobeSha256").GetString(),
+        gifVerified = true, animatedWebPVerified = true, stillWebPNormalizedAndVerified = true,
+        normalizedSha256 = Convert.ToHexString(SHA256.HashData(await File.ReadAllBytesAsync(normalized))),
+    }));
+    Console.WriteLine("Production GIF/WebP verification and still-WebP normalization passed. Reference ffprobe used for independent GIF verification; this is not a packaged-runtime test.");
+    return;
+}
+
+if (args.Length > 0 && args[0] is "--desktop" or "--desktop-reference")
+{
+    try { await DesktopBenchmark.RunAsync(args[1..], reference: args[0] == "--desktop-reference"); }
     catch (Exception exception)
     {
         Console.Error.WriteLine(exception);

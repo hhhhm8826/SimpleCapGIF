@@ -5,16 +5,33 @@ namespace SimpleCapGIF.Windows.Encoding;
 
 public sealed class FfmpegToolchain
 {
-    public const string Version = "n8.1.2-31-g8c9502e9b0-20260726";
-    public const string ArchiveSha256 = "923522df4e21c84cf6bd533ad690ea9b134087b38a95535a35abd786c25445c9";
-    public const string FfmpegSha256 = "e674aa31bc9e6f56f955c7ce87a194a5f949f67545b59f723f155053acb1269d";
-    public const string FfprobeSha256 = "ac9bf61f6f6f642e7f655e86ff60c7fe5670eebd16c18de3a9bbf81af03c50db";
+    private static readonly RuntimeManifest Manifest = LoadManifest("SimpleCapGIF.FfmpegManifest.json");
+    public static string Version => Manifest.Version;
+    public static string ArchiveSha256 => Manifest.Archive;
+    public static string FfmpegSha256 => Manifest.Ffmpeg;
+    public static string FfprobeSha256 => Manifest.Ffprobe;
+
+    private static RuntimeManifest LoadManifest(string resource)
+    {
+        using var stream = typeof(FfmpegToolchain).Assembly.GetManifestResourceStream(resource)
+            ?? throw new InvalidDataException("Missing embedded FFmpeg trust manifest.");
+        using var document = System.Text.Json.JsonDocument.Parse(stream);
+        var root = document.RootElement;
+        return new RuntimeManifest(root.GetProperty("ffmpegSourceVersion").GetString()!,
+            root.GetProperty("artifact").GetProperty("sha256").GetString()!,
+            root.GetProperty("outputs").GetProperty("ffmpeg.exe").GetProperty("sha256").GetString()!,
+            root.GetProperty("outputs").GetProperty("ffprobe.exe").GetProperty("sha256").GetString()!);
+    }
+
+    private sealed record RuntimeManifest(string Version, string Archive, string Ffmpeg, string Ffprobe);
     private readonly object _verificationSync = new();
     private Task? _verificationTask;
     private volatile bool _verified;
+    private readonly RuntimeManifest _trust;
 
-    private FfmpegToolchain(string root)
+    private FfmpegToolchain(string root, RuntimeManifest? trust = null)
     {
+        _trust = trust ?? Manifest;
         Root = root;
         FfmpegPath = Path.Combine(root, "ffmpeg.exe");
         FfprobePath = Path.Combine(root, "ffprobe.exe");
@@ -23,6 +40,11 @@ public sealed class FfmpegToolchain
     public string Root { get; }
     public string FfmpegPath { get; }
     public string FfprobePath { get; }
+
+    // Only friend benchmark/test assemblies can request the fixed reference. App Resolve
+    // never calls this path, even when packaged tools are missing or modified.
+    internal static FfmpegToolchain ResolveReferenceForComparison(string root) =>
+        new(root, LoadManifest("SimpleCapGIF.FfmpegReference.json"));
 
     public static FfmpegToolchain Resolve(string? explicitRoot = null)
     {
@@ -33,43 +55,10 @@ public sealed class FfmpegToolchain
             throw new FileNotFoundException(AppStrings.FfmpegMissing);
         }
 
-        var candidates = new[]
-        {
-            Environment.GetEnvironmentVariable("SIMPLECAPGIF_FFMPEG_ROOT"),
-            Path.Combine(AppContext.BaseDirectory, "resources", "ffmpeg"),
-            FindDevelopmentToolchainRoot(),
-            Path.Combine(AppContext.BaseDirectory, "ffmpeg"),
-            AppContext.BaseDirectory,
-        };
-
-        foreach (var root in candidates.Where(static value => !string.IsNullOrWhiteSpace(value)))
-        {
-            var toolchain = new FfmpegToolchain(root!);
-            if (File.Exists(toolchain.FfmpegPath) && File.Exists(toolchain.FfprobePath))
-            {
-                return toolchain;
-            }
-        }
-
-        throw new FileNotFoundException(AppStrings.FfmpegMissing);
+        // Packaged and development app outputs use the same location. Missing files must
+        // never cause a search of CWD, PATH, environment overrides or repository caches.
+        return Resolve(Path.Combine(AppContext.BaseDirectory, "resources", "ffmpeg"));
     }
-
-    private static string? FindDevelopmentToolchainRoot()
-    {
-        foreach (var start in new[] { Environment.CurrentDirectory, AppContext.BaseDirectory })
-        {
-            var directory = new DirectoryInfo(start);
-            while (directory is not null)
-            {
-                var candidate = Path.Combine(directory.FullName, "artifacts", "dependencies", "ffmpeg", "8.1.2-31-g8c9502e9b0", "ffmpeg-n8.1.2-31-g8c9502e9b0-win64-lgpl-8.1", "bin");
-                if (File.Exists(Path.Combine(candidate, "ffmpeg.exe"))) return candidate;
-                directory = directory.Parent;
-            }
-        }
-
-        return null;
-    }
-
     public async Task VerifyAsync(CancellationToken cancellationToken = default)
     {
         if (_verified) return;
@@ -85,8 +74,8 @@ public sealed class FfmpegToolchain
     {
         var ffmpegHash = await ComputeSha256Async(FfmpegPath, CancellationToken.None).ConfigureAwait(false);
         var ffprobeHash = await ComputeSha256Async(FfprobePath, CancellationToken.None).ConfigureAwait(false);
-        if (!ffmpegHash.Equals(FfmpegSha256, StringComparison.OrdinalIgnoreCase) ||
-            !ffprobeHash.Equals(FfprobeSha256, StringComparison.OrdinalIgnoreCase))
+        if (!ffmpegHash.Equals(_trust.Ffmpeg, StringComparison.OrdinalIgnoreCase) ||
+            !ffprobeHash.Equals(_trust.Ffprobe, StringComparison.OrdinalIgnoreCase))
         {
             throw new InvalidDataException(AppStrings.FfmpegChecksumMismatch);
         }

@@ -40,7 +40,7 @@ public sealed class SyntheticEncodingTests
         try
         {
             var output = Path.Combine(directory, "static.webp");
-            await GenerateStillWebPAsync(toolchain.FfmpegPath, output);
+            await GenerateStillWebPAsync(FixtureTools.FfmpegPath, output);
             var singleFrameTimeline = new RecordedSession(string.Empty, new PixelSize(32, 32), 15, TimeSpan.FromSeconds(8), 1);
             await AnimatedWebPNormalizer.EnsureAnimatedAsync(output, singleFrameTimeline, CancellationToken.None);
 
@@ -66,7 +66,7 @@ public sealed class SyntheticEncodingTests
         {
             var temporaryVideo = Path.Combine(directory, "capture.mkv");
             var output = Path.Combine(directory, format == AnimationFormat.Gif ? "result.gif" : "result.webp");
-            await GenerateFixedFrameFixtureAsync(toolchain.FfmpegPath, 30, 40, temporaryVideo);
+            await GenerateFixedFrameFixtureAsync(FixtureTools.FfmpegPath, 30, 40, temporaryVideo);
             var session = new RecordedSession(temporaryVideo, new PixelSize(160, 90), 30, TimeSpan.FromSeconds(2), 40);
 
             var result = await new FfmpegAnimationEncoder(toolchain, format).EncodeAsync(session, output, null, CancellationToken.None);
@@ -91,7 +91,7 @@ public sealed class SyntheticEncodingTests
         {
             var temporaryVideo = Path.Combine(directory, "capture.mkv");
             var output = Path.Combine(directory, fixtureName + (format == AnimationFormat.Gif ? ".gif" : ".webp"));
-            await GenerateFixtureAsync(toolchain.FfmpegPath, sourceFilter, framesPerSecond, temporaryVideo);
+            await GenerateFixtureAsync(FixtureTools.FfmpegPath, sourceFilter, framesPerSecond, temporaryVideo);
             var session = new RecordedSession(temporaryVideo, new PixelSize(800, 450), framesPerSecond, TimeSpan.FromSeconds(8), framesPerSecond * 8L);
             var result = await new FfmpegAnimationEncoder(toolchain, format).EncodeAsync(session, output, null, CancellationToken.None);
 

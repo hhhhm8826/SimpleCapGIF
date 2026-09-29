@@ -9,4 +9,5 @@
   <ItemGroup>
     <ProjectReference Include="../../src/SimpleCapGIF.Windows/SimpleCapGIF.Windows.csproj" />
   </ItemGroup>
+  <Import Project="../../scripts/MinimalFfmpeg.targets" />
 </Project>

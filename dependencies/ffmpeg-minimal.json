@@ -1,0 +1,285 @@
+{
+  "schema": 1,
+  "id": "ffmpeg-8c9502e9b0-webp-733c91e-minimal-v1",
+  "status": "runtime-candidate-final-qualification-pending",
+  "originalBuildRecipeCommit": "8c736b2d6fe5da2a10a8896d01e53bfb0ca4f665",
+  "sources": [
+    {
+      "name": "ffmpeg",
+      "commit": "8c9502e9b048e21e1cae96477e338ac0635645ba",
+      "url": "https://codeload.github.com/FFmpeg/FFmpeg/tar.gz/8c9502e9b048e21e1cae96477e338ac0635645ba",
+      "sha256": "97da8d05b040186096349179bd349168609235781776acee37015e87f8e898fc",
+      "archive": "ffmpeg-8c9502e9b048e21e1cae96477e338ac0635645ba.tar.gz"
+    },
+    {
+      "name": "libwebp",
+      "commit": "733c91e461c18cf1127c9ed0a80dccbcfed599d3",
+      "url": "https://codeload.github.com/webmproject/libwebp/tar.gz/733c91e461c18cf1127c9ed0a80dccbcfed599d3",
+      "sha256": "cea2cac21a5eceffd34582f853fd6417f5abcabe5bf25ffcc2e5b71e76f18c24",
+      "archive": "libwebp-733c91e461c18cf1127c9ed0a80dccbcfed599d3.tar.gz"
+    }
+  ],
+  "toolPackages": [
+    {
+      "package": "gcc-mingw-w64-x86-64-posix",
+      "version": "13.2.0-6ubuntu1+26.1",
+      "url": "https://archive.ubuntu.com/ubuntu/pool/universe/g/gcc-mingw-w64/gcc-mingw-w64-x86-64-posix_13.2.0-6ubuntu1+26.1_amd64.deb",
+      "sha256": "0855fa1d4a618550faac3a3e4352aa3226833b28184ad3c3b496a68a22c4eda2",
+      "archive": "gcc-mingw-w64-x86-64-posix_13.2.0-6ubuntu1+26.1_amd64.deb"
+    },
+    {
+      "package": "gcc-mingw-w64-x86-64-posix-runtime",
+      "version": "13.2.0-6ubuntu1+26.1",
+      "url": "https://archive.ubuntu.com/ubuntu/pool/universe/g/gcc-mingw-w64/gcc-mingw-w64-x86-64-posix-runtime_13.2.0-6ubuntu1+26.1_amd64.deb",
+      "sha256": "aca6b438e0b55b11cedcf1170a1ee26e7979e34192e34f6e6389e560908a5bfc",
+      "archive": "gcc-mingw-w64-x86-64-posix-runtime_13.2.0-6ubuntu1+26.1_amd64.deb"
+    },
+    {
+      "package": "gcc-mingw-w64-base",
+      "version": "13.2.0-6ubuntu1+26.1",
+      "url": "https://archive.ubuntu.com/ubuntu/pool/universe/g/gcc-mingw-w64/gcc-mingw-w64-base_13.2.0-6ubuntu1+26.1_amd64.deb",
+      "sha256": "a30c07e807e9874ea93909448c5d6d37f9569ebe60ad32de8e490aad198538a3",
+      "archive": "gcc-mingw-w64-base_13.2.0-6ubuntu1+26.1_amd64.deb"
+    },
+    {
+      "package": "binutils-mingw-w64-x86-64",
+      "version": "2.41.90.20240122-1ubuntu1+11.4",
+      "url": "https://archive.ubuntu.com/ubuntu/pool/universe/b/binutils-mingw-w64/binutils-mingw-w64-x86-64_2.41.90.20240122-1ubuntu1+11.4_amd64.deb",
+      "sha256": "28bfabbf64a68813a56360bca056072af9ff71ef4090a4b8a8a085afcda3e4dd",
+      "archive": "binutils-mingw-w64-x86-64_2.41.90.20240122-1ubuntu1+11.4_amd64.deb"
+    },
+    {
+      "package": "mingw-w64-x86-64-dev",
+      "version": "11.0.1-3build1",
+      "url": "https://archive.ubuntu.com/ubuntu/pool/universe/m/mingw-w64/mingw-w64-x86-64-dev_11.0.1-3build1_all.deb",
+      "sha256": "018480a62907fcca19c6bf2975ae01f5c92c23dee8c3cf7a8355c10bf7d42c6f",
+      "archive": "mingw-w64-x86-64-dev_11.0.1-3build1_all.deb"
+    },
+    {
+      "package": "mingw-w64-common",
+      "version": "11.0.1-3build1",
+      "url": "https://archive.ubuntu.com/ubuntu/pool/universe/m/mingw-w64/mingw-w64-common_11.0.1-3build1_all.deb",
+      "sha256": "4a42fd30fbc3838c58c929d8a4882682fc12408bb7a0e6cafa913c0f0a57c187",
+      "archive": "mingw-w64-common_11.0.1-3build1_all.deb"
+    },
+    {
+      "package": "nasm",
+      "version": "2.16.01-1build1",
+      "url": "https://archive.ubuntu.com/ubuntu/pool/universe/n/nasm/nasm_2.16.01-1build1_amd64.deb",
+      "sha256": "22eede0f2dd62343b0298182f62f7485704fe02f166395b02c92a8883377e0b3",
+      "archive": "nasm_2.16.01-1build1_amd64.deb"
+    },
+    {
+      "package": "cmake",
+      "version": "3.28.3-1build7",
+      "url": "https://archive.ubuntu.com/ubuntu/pool/main/c/cmake/cmake_3.28.3-1build7_amd64.deb",
+      "sha256": "4b0a7f8c0daf27b26b46997d994ae5d1ee7a3d11dfcda9f7627bb1462c162295",
+      "archive": "cmake_3.28.3-1build7_amd64.deb"
+    },
+    {
+      "package": "cmake-data",
+      "version": "3.28.3-1build7",
+      "url": "https://archive.ubuntu.com/ubuntu/pool/main/c/cmake/cmake-data_3.28.3-1build7_all.deb",
+      "sha256": "20a3b644211ce82f35c24f1f5052199adeb0ac159978a8740fd6c0959611557f",
+      "archive": "cmake-data_3.28.3-1build7_all.deb"
+    },
+    {
+      "package": "libarchive13t64",
+      "version": "3.7.2-2ubuntu0.8",
+      "url": "https://archive.ubuntu.com/ubuntu/pool/main/liba/libarchive/libarchive13t64_3.7.2-2ubuntu0.8_amd64.deb",
+      "sha256": "ba9684092d71656a3bfd909518c76cc15eefeef9cbac0a36a8cef5632c62f56f",
+      "archive": "libarchive13t64_3.7.2-2ubuntu0.8_amd64.deb"
+    },
+    {
+      "package": "libjsoncpp25",
+      "version": "1.9.5-6build1",
+      "url": "https://archive.ubuntu.com/ubuntu/pool/main/libj/libjsoncpp/libjsoncpp25_1.9.5-6build1_amd64.deb",
+      "sha256": "8efea5b75952f3ad1c40e6b5b31de687c297ea29f87f8b63efebb55e13467211",
+      "archive": "libjsoncpp25_1.9.5-6build1_amd64.deb"
+    },
+    {
+      "package": "librhash0",
+      "version": "1.4.3-3build1",
+      "url": "https://archive.ubuntu.com/ubuntu/pool/main/r/rhash/librhash0_1.4.3-3build1_amd64.deb",
+      "sha256": "e9ee69963ff1a56378b9c5ffdd21ea0feaec9647c522349b7612b25103490528",
+      "archive": "librhash0_1.4.3-3build1_amd64.deb"
+    },
+    {
+      "package": "libuv1t64",
+      "version": "1.48.0-1.1build1",
+      "url": "https://archive.ubuntu.com/ubuntu/pool/main/libu/libuv1/libuv1t64_1.48.0-1.1build1_amd64.deb",
+      "sha256": "72a1856b30af1e533494ab90742a2446f4491b15ddebcade6661a6e8d61b4359",
+      "archive": "libuv1t64_1.48.0-1.1build1_amd64.deb"
+    }
+  ],
+  "host": "Ubuntu 24.04 x86_64; Python 3.12, GNU make 4.3, pkg-config 1.8.1; host libc and compiler support libraries supplied by Ubuntu",
+  "patches": [],
+  "libwebpConfigure": [
+    "-DCMAKE_SYSTEM_NAME=Windows",
+    "-DCMAKE_BUILD_TYPE=Release",
+    "-DBUILD_SHARED_LIBS=OFF",
+    "-DWEBP_LINK_STATIC=ON",
+    "-DWEBP_USE_THREAD=ON",
+    "-DWEBP_BUILD_ANIM_UTILS=OFF",
+    "-DWEBP_BUILD_CWEBP=OFF",
+    "-DWEBP_BUILD_DWEBP=OFF",
+    "-DWEBP_BUILD_GIF2WEBP=OFF",
+    "-DWEBP_BUILD_IMG2WEBP=OFF",
+    "-DWEBP_BUILD_VWEBP=OFF",
+    "-DWEBP_BUILD_WEBPINFO=OFF",
+    "-DWEBP_BUILD_LIBWEBPMUX=ON",
+    "-DWEBP_BUILD_WEBPMUX=OFF",
+    "-DWEBP_BUILD_EXTRAS=OFF",
+    "-DWEBP_BUILD_FUZZTEST=OFF",
+    "-DCMAKE_C_FLAGS=-O2 -mtune=generic"
+  ],
+  "ffmpegConfigure": [
+    "--arch=x86_64",
+    "--cpu=x86-64",
+    "--target-os=mingw32",
+    "--enable-cross-compile",
+    "--disable-autodetect",
+    "--disable-everything",
+    "--disable-doc",
+    "--disable-debug",
+    "--disable-ffplay",
+    "--disable-avdevice",
+    "--disable-swresample",
+    "--disable-network",
+    "--disable-shared",
+    "--enable-static",
+    "--enable-runtime-cpudetect",
+    "--enable-version3",
+    "--enable-pthreads",
+    "--disable-w32threads",
+    "--enable-libwebp",
+    "--enable-encoder=ffv1,gif,libwebp_anim",
+    "--enable-decoder=rawvideo,ffv1,gif",
+    "--enable-demuxer=rawvideo,matroska,gif",
+    "--enable-muxer=matroska,gif,webp",
+    "--enable-protocol=file,pipe",
+    "--enable-filter=split,palettegen,paletteuse,settb,setpts,format,scale",
+    "--pkg-config-flags=--static",
+    "--extra-cflags=-O2 -mtune=generic",
+    "--extra-ldflags=-static",
+    "--extra-version=SimpleCapGIF-minimal-1",
+    "--pkg-config=pkg-config",
+    "--enable-parser=gif"
+  ],
+  "outputs": {
+    "ffmpeg.exe": {
+      "bytes": 4674048,
+      "sha256": "65b4619107eef45987b52a6b74de0833a84638dbcfa159677f5402a9b431b228"
+    },
+    "ffprobe.exe": {
+      "bytes": 4456448,
+      "sha256": "8cefb3a2a795ccd6e5cfe8d7eb9cbfe314cfe7847dc777bd9fe3a83c40a44a60"
+    }
+  },
+  "sourceDateEpoch": 1784505600,
+  "ffmpegSourceVersion": "n8.1.2-31-g8c9502e9b0",
+  "requiredComponents": [
+    "FFMPEG",
+    "FFPROBE",
+    "FFV1_ENCODER",
+    "FFV1_DECODER",
+    "GIF_ENCODER",
+    "GIF_DECODER",
+    "LIBWEBP_ANIM_ENCODER",
+    "MATROSKA_DEMUXER",
+    "RAWVIDEO_DEMUXER",
+    "MATROSKA_MUXER",
+    "GIF_MUXER",
+    "WEBP_MUXER",
+    "SPLIT_FILTER",
+    "PALETTEGEN_FILTER",
+    "PALETTEUSE_FILTER",
+    "SETTB_FILTER",
+    "SETPTS_FILTER",
+    "SCALE_FILTER",
+    "FORMAT_FILTER",
+    "FILE_PROTOCOL",
+    "PIPE_PROTOCOL",
+    "GIF_PARSER"
+  ],
+  "windresPreprocessorArgs": [
+    "-E",
+    "-xc",
+    "-DRC_INVOKED"
+  ],
+  "artifact": {
+    "path": "dependencies/ffmpeg-minimal-win-x64-1.zip",
+    "bytes": 24543122,
+    "sha256": "e28f195033935cd029d05b391d9f6b0817351d90bc4db6c59bc8826190f2ee98",
+    "files": {
+      "bin/ffmpeg.exe": {
+        "bytes": 4674048,
+        "sha256": "65b4619107eef45987b52a6b74de0833a84638dbcfa159677f5402a9b431b228"
+      },
+      "bin/ffprobe.exe": {
+        "bytes": 4456448,
+        "sha256": "8cefb3a2a795ccd6e5cfe8d7eb9cbfe314cfe7847dc777bd9fe3a83c40a44a60"
+      },
+      "licenses/FFmpeg-GPLv3-terms.txt": {
+        "bytes": 35147,
+        "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
+      },
+      "licenses/GCC-runtime-exception-and-copyright.txt": {
+        "bytes": 75729,
+        "sha256": "a481f772f7a53335f13b32c6c54eb1c8577ce97704edd3757ab7ed4287a8e96a"
+      },
+      "licenses/libwebp-AUTHORS.txt": {
+        "bytes": 3279,
+        "sha256": "f251be89fd442bd9d701360730aea163cc8e2076ff03528f59267dc2c4f8b60a"
+      },
+      "licenses/libwebp-COPYING.txt": {
+        "bytes": 1496,
+        "sha256": "5aec868f669e384a22372a4e8a1a6cd7d44c64cd451f960ca69cc170d1e13acf"
+      },
+      "licenses/libwebp-PATENTS.txt": {
+        "bytes": 1436,
+        "sha256": "cc3273e0694ea5896145e0677699b53471b03ea43021ddc50e7923fbb9f5023c"
+      },
+      "licenses/MinGW-runtime-copyright.txt": {
+        "bytes": 37808,
+        "sha256": "af23297b7d17e8e31817a5d58088de6fdafe34705bb5a7d1d330f08711b31314"
+      },
+      "rebuild/README.md": {
+        "bytes": 4219,
+        "sha256": "79ee5eb09e2e990d0892b31542218cca22a62b4da84a91be9ed6b072d1ae35a1"
+      },
+      "rebuild/dependencies/ffmpeg-minimal.json": {
+        "bytes": 8175,
+        "sha256": "1067fb51b7a5d24bd965e6a26c074b00926109e2813326d8d6d5abbd97dc8c5f"
+      },
+      "rebuild/scripts/build-minimal-ffmpeg.py": {
+        "bytes": 6740,
+        "sha256": "1427aa5a74cd203788af1765b06f5f2a3e7c1363fea1eb2693821f361f93e3ce"
+      },
+      "sources/ffmpeg-8c9502e9b048e21e1cae96477e338ac0635645ba.tar.gz": {
+        "bytes": 16902915,
+        "sha256": "97da8d05b040186096349179bd349168609235781776acee37015e87f8e898fc"
+      },
+      "sources/libwebp-733c91e461c18cf1127c9ed0a80dccbcfed599d3.tar.gz": {
+        "bytes": 3859739,
+        "sha256": "cea2cac21a5eceffd34582f853fd6417f5abcabe5bf25ffcc2e5b71e76f18c24"
+      },
+      "build-report.json": {
+        "bytes": 512,
+        "sha256": "c1b1db5f89f455bd14bbf14f19adac9f2dda94026520bd6b68afd36bef4d0e9a"
+      },
+      "LICENSE.txt": {
+        "bytes": 7651,
+        "sha256": "da7eabb7bafdf7d3ae5e9f223aa5bdc1eece45ac569dc21b3b037520b4464768"
+      },
+      "production-verification.json": {
+        "bytes": 410,
+        "sha256": "af2da91c875c00a3a455542fc6d25a6180427a48474fd0029a8eca790b255354"
+      },
+      "smoke-results.json": {
+        "bytes": 1164,
+        "sha256": "0e3886bf452a9c46ec4eea072d9000c2b292f8d2861cc3f2c197f769b328500d"
+      }
+    }
+  }
+}

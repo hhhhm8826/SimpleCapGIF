@@ -6,6 +6,8 @@
     <UseWPF>true</UseWPF>
   </PropertyGroup>
   <ItemGroup>
+    <EmbeddedResource Include="../../dependencies/ffmpeg-minimal.json" LogicalName="SimpleCapGIF.FfmpegManifest.json" />
+    <EmbeddedResource Include="../../dependencies/ffmpeg-reference.json" LogicalName="SimpleCapGIF.FfmpegReference.json" />
     <PackageReference Include="Vortice.Direct3D11" />
     <PackageReference Include="Vortice.DXGI" />
   </ItemGroup>
