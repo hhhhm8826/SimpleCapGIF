@@ -9,6 +9,7 @@
 
 완료 감사에서 WebP verifier의 취소 토큰 누락을 발견해 GIF/WebP 검증 루프와 최종 rename 직전 취소 확인을 보완했다. normalization 임시 파일 소유권/실패 정리도 보완하고 관련 3개 회귀 테스트를 통과했다. 이전 62197f6 ZIP은 수정 전 후보로 보존한다. 첫 rc-validation-cancel-final 실행은 Soak 도중 세션이 사라졌고 종료 증거가 없어 미완료다. 프로세스가 남지 않았음을 확인한 뒤 rc-validation-cancel-retry에서 같은 clean 커밋 c2ae271로 다시 실행해 빌드/Core 136/통합 134/Soak 1/실제 ZIP smoke 4건을 통과했다. actionlint 1.7.12의 네 워크플로 정적 검사도 통과했으며 hosted CI는 미실행이다.
 
+G100-04 추가 근거: 현재 후보의 production encoder와 패키지 runtime으로 실제 NTFS 파일 생성 권한 거부를 GIF/WebP 모두 시험했다. 실패 시 이전 파일·녹화 보존과 partial 제거, 원래 ACL 복원 후 같은 녹화 재시도를 확인했다. `access-denied-01/results.json` 및 실행 기록 참조. 실제 Recovery 툴바, 디스크 full·장치 제거까지 검증한 것은 아니다.
 ## 현재 재개 상태 — 2026-09-30
 
 사용자가 `/goal` 재개를 명시했고 실제 상태도 `active`로 확인했다. 아래의 중단 인계 기록은 과거 snapshot이며 현재 작업을 중단하라는 지시가 아니다.
@@ -77,7 +78,7 @@
 
 체크된 작업은 구현과 해당 자동/실측 근거를 확인한 항목이다. 해당 Goal 전체의 정식 출시 완료를 뜻하지 않는다. G100-00~04 근거는 캡처 변경 `880360d` 및 A/B 실행 기록, 추가 GIF 종료 경계 회귀는 `a4f5e7b`이다. G100-05/06의 manifest·runtime·fixture 분리·패키지 진단·측정 도구는 `cd1d9a1`, G100-07 진행/취소/다국어는 `2cfcb9a`이다. 자동 테스트 근거는 rc-validation-01의 build/tests/soak 로그, 실제 ZIP 결과는 verified-artifact의 manifest와 smoke 결과를 따른다.
 
-전체 GPU/DPI/커서 조합, 게임 포커스·frame-time, 실제 장애와 clean Windows는 미실행이다. staging ring/query 항목은 실측상 이득이 입증되지 않아 미채택이며 단일 슬롯 동기 Map을 유지한다. 필수 게임 성능 판정 및 최종 하드웨어 매트릭스를 통과한 것으로 해석하지 않는다. G100-08 워크플로 체크는 구현/로컬 경로 검증 기준이며 hosted CI/실제 공개는 미실행이다. 최종 clean commit 검증은 `artifacts/verification/v1.0.0/rc-validation-final/verified-artifact/validation.json` 생성 후 그 실제 결과로 판단한다. 이 경로는 Release 경고/오류 0, Core 136/통합 132/Soak 1, 실제 앱 smoke 4개 시나리오를 통과했다. 이 결과를 적은 후속 문서 커밋은 검증된 앱 후보 커밋을 바꾸지 않는다.
+전체 GPU/DPI/커서 조합, 게임 포커스·frame-time, 물리 장치 제거·실제 디스크 full 및 clean Windows는 미실행이다. 실제 파일 권한 거부는 encoder 수준에서 추가 검증했으며 interactive Recovery는 미실행이다. staging ring/query 항목은 실측상 이득이 입증되지 않아 미채택이며 단일 슬롯 동기 Map을 유지한다. 필수 게임 성능 판정 및 최종 하드웨어 매트릭스를 통과한 것으로 해석하지 않는다. G100-08 워크플로 체크는 구현/로컬 경로 검증 기준이며 hosted CI/실제 공개는 미실행이다. 최종 clean commit 검증은 `artifacts/verification/v1.0.0/rc-validation-final/verified-artifact/validation.json` 생성 후 그 실제 결과로 판단한다. 이 경로는 Release 경고/오류 0, Core 136/통합 132/Soak 1, 실제 앱 smoke 4개 시나리오를 통과했다. 이 결과를 적은 후속 문서 커밋은 검증된 앱 후보 커밋을 바꾸지 않는다.
 ## 1. Codex 실행 계약
 
 핵심 작업은 두 가지다. 첫째는 DXGI readback/capture pipeline 최적화, 둘째는 전용 minimal FFmpeg/ffprobe 배포다. 저장 상태 안내, 실패 처리, 회귀 테스트와 릴리스 검증은 이 두 작업의 정식 출시 조건이다.

@@ -8,8 +8,9 @@ The clean candidate commit `c2ae27155f26005fbbbae5a8e1cee57578a6724f` in `artifa
 
 Actual HDR desktop fixture measurements used RX 9070 XT, Windows 11 build 26200, DISPLAY1 at 3840×2160/240 Hz/150% DPI. Earlier rotated SDR display evidence and current B/C comparison details are in [performance-baseline.md](performance-baseline.md). This does not qualify a final packaged GUI on all display combinations.
 
-Still unrun: reproducible windowed/borderless/exclusive game measurements and frame-times; integrated GPU; full cursor/DPI/rotation combinations; actual packaged GUI focus/hotkeys/cancel/close races; physical device removal/full disk/access denial; clean Windows 10/11 and old-settings GUI migration. Attach the tested commit and ZIP hash to each future manual result. Hardware checks remain release blockers. No tag or Release was created.
+Still unrun: reproducible windowed/borderless/exclusive game measurements and frame-times; integrated GPU; full cursor/DPI/rotation combinations; actual packaged GUI focus/hotkeys/cancel/close races; physical device removal/full disk and interactive access-denial recovery; clean Windows 10/11 and old-settings GUI migration. Attach the tested commit and ZIP hash to each future manual result. Hardware checks remain release blockers. No tag or Release was created.
 
+Actual NTFS access denial was exercised separately against the c2ae271 production encoder and packaged minimal tools: GIF/WebP failed safely under a test-folder CreateFiles denial, preserved earlier output and recording bytes, left no partial file, and succeeded on retry after restoring the original ACL. Evidence: `artifacts/verification/v1.0.0/access-denied-01/{results,evidence}.json`. The interactive Recovery toolbar was not exercised; the manual checkbox remains open for that scope.
 ## Operating systems
 
 - [ ] Fresh portable ZIP on Windows 10 22H2 x64
