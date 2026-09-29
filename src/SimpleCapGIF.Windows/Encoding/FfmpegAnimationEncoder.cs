@@ -23,7 +23,7 @@ public sealed class FfmpegAnimationEncoder(FfmpegToolchain toolchain, AnimationF
         var extension = Path.GetExtension(destinationPath);
         var partialPath = Path.Combine(directory, Path.GetFileNameWithoutExtension(destinationPath) + ".partial" + extension);
         await DeleteFileWithRetryAsync(partialPath).ConfigureAwait(false);
-        progress?.Report(new EncodeProgress(0, AppStrings.Saving));
+        progress?.Report(new EncodeProgress(0, AppStrings.Converting));
 
         try
         {

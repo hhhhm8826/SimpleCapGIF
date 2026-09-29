@@ -54,4 +54,5 @@
   <data name="RetrySave" xml:space="preserve"><value>Reintentar guardar</value></data>
   <data name="RecoveryAvailableFormat" xml:space="preserve"><value>Grabación conservada durante 24 horas en {0}. Reintente guardar o elija otra carpeta. Máximo 3 sesiones inactivas / 16 GiB en total; las antiguas pueden eliminarse antes.</value></data>
   <data name="RecoveryRetryOnlyFormat" xml:space="preserve"><value>No se pudo guardar. Reintente o elija otra carpeta antes de cerrar. La grabación en {0} no se conservará al cerrar.</value></data>
+  <data name="Converting" xml:space="preserve"><value>Convirtiendo…</value></data>
 </root>

@@ -352,6 +352,7 @@ public partial class MainWindow : Window
             if (retry) _stateMachine.RetryEncoding();
             else _stateMachine.StartEncoding();
             _viewModel.State = CaptureUiState.Encoding;
+            var encodingAttempt = _viewModel.BeginEncodingProgress();
             _operationCancellation ??= new CancellationTokenSource();
             var recordedSession = retry ? _pendingRecording! : await _captureSession!.StopAsync(_operationCancellation.Token);
             _pendingRecording = recordedSession;
@@ -366,7 +367,14 @@ public partial class MainWindow : Window
             Directory.CreateDirectory(_saveFolder);
             var destinationPath = OutputFileNameService.CreateAvailablePath(_saveFolder, _viewModel.SelectedFormat, DateTimeOffset.Now);
             var encoder = new FfmpegAnimationEncoder(_toolchain, _viewModel.SelectedFormat);
-            var result = await encoder.EncodeAsync(recordedSession, destinationPath, null, _operationCancellation?.Token ?? CancellationToken.None);
+            var encodingToken = _operationCancellation.Token;
+            var progress = new Progress<EncodeProgress>(value =>
+            {
+                if (!_closingInProgress && generation == _sessionGeneration.Current && !encodingToken.IsCancellationRequested)
+                    _viewModel.ReportEncodingProgress(encodingAttempt, value);
+            });
+            var result = await encoder.EncodeAsync(recordedSession, destinationPath, progress, encodingToken);
+            _viewModel.EndEncodingProgress();
             var calibrationKey = GetCalibrationKey();
             if (_sizeEstimator.HasSample)
             {
@@ -421,6 +429,7 @@ public partial class MainWindow : Window
         }
         finally
         {
+            _viewModel.EndEncodingProgress();
             _commandGate.Release();
         }
         if (completed && !_closingInProgress)
@@ -543,13 +552,14 @@ public partial class MainWindow : Window
 
     private async Task CancelRecordingAsync()
     {
-        if (_viewModel.State is not (CaptureUiState.Countdown or CaptureUiState.Recording or CaptureUiState.Recovery)) return;
+        if (_viewModel.State is not (CaptureUiState.Countdown or CaptureUiState.Recording or CaptureUiState.Encoding or CaptureUiState.Recovery)) return;
         var generation = _sessionGeneration.Current;
+        _viewModel.EndEncodingProgress();
         _operationCancellation?.Cancel();
         await _commandGate.WaitAsync();
         try
         {
-            if (generation != _sessionGeneration.Current || _viewModel.State is not (CaptureUiState.Countdown or CaptureUiState.Recording or CaptureUiState.Recovery)) return;
+            if (generation != _sessionGeneration.Current || _viewModel.State is not (CaptureUiState.Countdown or CaptureUiState.Recording or CaptureUiState.Encoding or CaptureUiState.Recovery)) return;
             await AbortCurrentOperationAsync();
             ReturnToSelecting();
         }

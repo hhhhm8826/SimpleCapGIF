@@ -82,6 +82,21 @@ public sealed class LocalizedToolbarLayoutTests
                     Assert.Equal(AppStrings.OpenSavedFile, openResult.ToolTip);
                     Assert.Equal(AppStrings.OpenSavedFile, AutomationProperties.GetName(openResult));
                     Assert.True(openResult.Visibility == Visibility.Visible && openResult.ActualWidth > 0, culture.Name);
+                    viewModel.State = SimpleCapGIF.Core.Models.CaptureUiState.Encoding;
+                    var attempt = viewModel.BeginEncodingProgress();
+                    foreach (var message in new[] { AppStrings.Converting, AppStrings.Verifying })
+                    {
+                        viewModel.ReportEncodingProgress(attempt, new SimpleCapGIF.Core.Models.EncodeProgress(0, message));
+                        root.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+                        root.Arrange(new Rect(root.DesiredSize));
+                        root.UpdateLayout();
+                        var status = Assert.IsType<TextBlock>(toolbar.FindName("EncodingStatusText"));
+                        var cancel = Assert.IsType<Button>(toolbar.FindName("CancelEncodingButton"));
+                        Assert.Equal(message, status.Text);
+                        Assert.Equal(message, AutomationProperties.GetName(status));
+                        Assert.Equal(AppStrings.CancelWithoutSaving, AutomationProperties.GetName(cancel));
+                        Assert.True(cancel.TranslatePoint(new Point(cancel.ActualWidth, 0), root).X <= root.ActualWidth, culture.Name);
+                    }
                     VerifyRecovery(toolbar, root, viewModel, culture);
                 }
             }

@@ -98,7 +98,7 @@ public sealed class GlobalHotKeyServiceTests
     [InlineData(GlobalHotKeyAction.CancelRecording, CaptureUiState.Selecting, (int)RecordingCommand.None)]
     [InlineData(GlobalHotKeyAction.CancelRecording, CaptureUiState.Countdown, (int)RecordingCommand.Cancel)]
     [InlineData(GlobalHotKeyAction.CancelRecording, CaptureUiState.Recording, (int)RecordingCommand.Cancel)]
-    [InlineData(GlobalHotKeyAction.CancelRecording, CaptureUiState.Encoding, (int)RecordingCommand.None)]
+    [InlineData(GlobalHotKeyAction.CancelRecording, CaptureUiState.Encoding, (int)RecordingCommand.Cancel)]
     public void HotKeysRouteOnlyInSupportedStates(
         GlobalHotKeyAction action,
         CaptureUiState state,

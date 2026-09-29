@@ -15,6 +15,9 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
     private CaptureUiState _state = CaptureUiState.Selecting;
     private string _statusText = string.Empty;
     private string _noticeText = string.Empty;
+    private string _encodingStatus = AppStrings.Saving;
+    private long _encodingAttempt;
+    private bool _encodingProgressActive;
     private int _countdownSeconds;
     private TimeSpan _elapsed;
     private long _estimatedBytes;
@@ -109,6 +112,7 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
         {
             if (_state == value) return;
             _state = value;
+            if (value != CaptureUiState.Encoding) EndEncodingProgress();
             OnPropertyChanged();
             OnPropertyChanged(nameof(IsSelecting));
             OnPropertyChanged(nameof(IsCountingDown));
@@ -142,6 +146,28 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
         get => _statusText;
         set => SetField(ref _statusText, value);
     }
+
+    public string EncodingStatus
+    {
+        get => _encodingStatus;
+        private set => SetField(ref _encodingStatus, value);
+    }
+
+    // Dispatcher-owned. Each retry has its own identity even within one recording.
+    public long BeginEncodingProgress()
+    {
+        _encodingProgressActive = true;
+        EncodingStatus = AppStrings.Saving;
+        return ++_encodingAttempt;
+    }
+
+    public void ReportEncodingProgress(long attempt, EncodeProgress progress)
+    {
+        if (!_encodingProgressActive || attempt != _encodingAttempt || State != CaptureUiState.Encoding || progress.Fraction >= 1) return;
+        EncodingStatus = progress.Message;
+    }
+
+    public void EndEncodingProgress() => _encodingProgressActive = false;
 
     public string NoticeText
     {

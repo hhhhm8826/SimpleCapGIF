@@ -55,4 +55,5 @@
   <data name="RetrySave" xml:space="preserve"><value>重试保存</value></data>
   <data name="RecoveryAvailableFormat" xml:space="preserve"><value>录制内容将在 {0} 保留24小时。请重试保存或选择其他文件夹。最多保留3个非活动会话，总计16GiB；较旧的会话可能提前清理。</value></data>
   <data name="RecoveryRetryOnlyFormat" xml:space="preserve"><value>保存失败。请在关闭前重试或选择其他文件夹。关闭后无法保留 {0} 中的录制内容。</value></data>
+  <data name="Converting" xml:space="preserve"><value>正在转换…</value></data>
 </root>

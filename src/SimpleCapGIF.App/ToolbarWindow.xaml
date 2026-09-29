@@ -128,7 +128,10 @@
           </TextBlock>
         </StackPanel>
 
-        <TextBlock Text="{x:Static localization:AppStrings.Saving}" Foreground="White" Margin="12,6,52,6" Visibility="{Binding IsEncoding, Converter={StaticResource BoolToVisibility}}" />
+        <StackPanel Orientation="Horizontal" Margin="0,0,40,0" Visibility="{Binding IsEncoding, Converter={StaticResource BoolToVisibility}}">
+          <TextBlock x:Name="EncodingStatusText" Text="{Binding EncodingStatus}" AutomationProperties.Name="{Binding EncodingStatus}" AutomationProperties.LiveSetting="Polite" Foreground="White" Margin="12,6" />
+          <Button x:Name="CancelEncodingButton" Content="{x:Static localization:AppStrings.CancelWithoutSaving}" AutomationProperties.Name="{x:Static localization:AppStrings.CancelWithoutSaving}" Click="OnCancelClick" />
+        </StackPanel>
 
         <StackPanel Orientation="Horizontal" Margin="0,0,40,0" Visibility="{Binding IsRecovery, Converter={StaticResource BoolToVisibility}}">
           <Button x:Name="RetrySaveButton" Content="{x:Static localization:AppStrings.RetrySave}" Click="OnRetrySaveClick" />

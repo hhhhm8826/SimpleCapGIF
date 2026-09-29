@@ -109,4 +109,5 @@
   <data name="RetrySave" xml:space="preserve"><value>保存を再試行</value></data>
   <data name="RecoveryAvailableFormat" xml:space="preserve"><value>録画を {0} に24時間保持します。保存を再試行するか別のフォルダーを選択してください。非アクティブな録画は最大3件・合計16GiBで、古い録画は先に削除される場合があります。</value></data>
   <data name="RecoveryRetryOnlyFormat" xml:space="preserve"><value>保存できませんでした。閉じる前に再試行するか別のフォルダーを選択してください。{0} の録画は閉じた後に保持できません。</value></data>
+  <data name="Converting" xml:space="preserve"><value>変換中…</value></data>
 </root>

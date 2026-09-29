@@ -16,7 +16,7 @@ public static class RecordingCommandResolver
     {
         if (cancel)
         {
-            return state is CaptureUiState.Countdown or CaptureUiState.Recording or CaptureUiState.Recovery
+            return state is CaptureUiState.Countdown or CaptureUiState.Recording or CaptureUiState.Encoding or CaptureUiState.Recovery
                 ? RecordingCommand.Cancel : RecordingCommand.None;
         }
 

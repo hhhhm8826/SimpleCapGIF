@@ -112,4 +112,5 @@
   <data name="RetrySave" xml:space="preserve"><value>Retry save</value></data>
   <data name="RecoveryAvailableFormat" xml:space="preserve"><value>Recording retained for 24 hours at {0}. Retry saving or choose another folder. Retention: up to 3 inactive sessions / 16 GiB total; older sessions may expire sooner.</value></data>
   <data name="RecoveryRetryOnlyFormat" xml:space="preserve"><value>Save failed. Retry or choose another folder before closing. The recording at {0} cannot be retained after closing.</value></data>
+  <data name="Converting" xml:space="preserve"><value>Converting…</value></data>
 </root>

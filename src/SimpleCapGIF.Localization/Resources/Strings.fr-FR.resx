@@ -54,4 +54,5 @@
   <data name="RetrySave" xml:space="preserve"><value>Réessayer la sauvegarde</value></data>
   <data name="RecoveryAvailableFormat" xml:space="preserve"><value>Enregistrement conservé 24 heures dans {0}. Réessayez ou choisissez un autre dossier. Maximum 3 sessions inactives / 16 Gio au total ; les plus anciennes peuvent être supprimées avant.</value></data>
   <data name="RecoveryRetryOnlyFormat" xml:space="preserve"><value>Échec de la sauvegarde. Réessayez ou choisissez un autre dossier avant de fermer. L’enregistrement dans {0} ne peut pas être conservé après fermeture.</value></data>
+  <data name="Converting" xml:space="preserve"><value>Conversion…</value></data>
 </root>

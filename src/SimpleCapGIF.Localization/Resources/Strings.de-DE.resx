@@ -54,4 +54,5 @@
   <data name="RetrySave" xml:space="preserve"><value>Speichern wiederholen</value></data>
   <data name="RecoveryAvailableFormat" xml:space="preserve"><value>Aufnahme für 24 Stunden in {0} aufbewahrt. Speichern wiederholen oder anderen Ordner wählen. Maximal 3 inaktive Sitzungen / 16 GiB insgesamt; ältere können früher gelöscht werden.</value></data>
   <data name="RecoveryRetryOnlyFormat" xml:space="preserve"><value>Speichern fehlgeschlagen. Vor dem Schließen erneut versuchen oder anderen Ordner wählen. Die Aufnahme in {0} kann nach dem Schließen nicht aufbewahrt werden.</value></data>
+  <data name="Converting" xml:space="preserve"><value>Wird konvertiert…</value></data>
 </root>

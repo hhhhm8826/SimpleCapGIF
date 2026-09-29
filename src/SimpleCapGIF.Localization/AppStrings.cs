@@ -103,6 +103,7 @@ public static class AppStrings
     public static string SaveFolderSettingsError => Value();
     public static string SaveSettingsError => Value();
     public static string Saving => Value();
+    public static string Converting => Value();
     public static string StartAppError => Value();
     public static string StartDelay => Value();
     public static string StartDelayFiveSeconds => Value();
