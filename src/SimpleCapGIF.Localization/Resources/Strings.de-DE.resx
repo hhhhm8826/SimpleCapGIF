@@ -26,14 +26,14 @@
   <data name="RecordingHotKey" xml:space="preserve"><value>Tastenkürzel für Aufnahme/Stopp</value></data>
   <data name="HotKeyDisabled" xml:space="preserve"><value>Aus</value></data>
   <data name="CancelWithoutSaving" xml:space="preserve"><value>Ohne Speichern abbrechen</value></data>
-  <data name="CancelWithoutSavingHotKey" xml:space="preserve"><value>Ohne Speichern abbrechen · Ctrl+Shift+F12</value></data>
-  <data name="HotKeyUnavailableFormat" xml:space="preserve"><value>Das Tastenkürzel {0} wird bereits verwendet. Wählen Sie in den Einstellungen ein anderes.</value></data>
+  <data name="CancelWithoutSavingHotKey" xml:space="preserve"><value>Ohne Speichern abbrechen · Ctrl+Shift+F11</value></data>
+  <data name="HotKeyUnavailableFormat" xml:space="preserve"><value>{0} konnte nicht registriert werden. Wählen Sie ein anderes Tastenkürzel in den Einstellungen. Die Aufnahmetasten bleiben verfügbar.</value></data>
   <data name="SaveSettingsError" xml:space="preserve"><value>Die Einstellungen konnten nicht gespeichert werden.</value></data>
   <data name="OpenSavedFile" xml:space="preserve"><value>Gespeicherte Datei öffnen</value></data>
   <data name="OpenSavedFileError" xml:space="preserve"><value>Die gespeicherte Datei konnte nicht geöffnet werden.</value></data>
-  <data name="SavedSizeCopiedOpenFormat" xml:space="preserve"><value>Gespeichert · {0:0.0} MB · Kopiert · Öffnen</value></data>
+  <data name="SavedSizeCopiedOpenFormat" xml:space="preserve"><value>✓ {0:0.0} MB · Kopiert</value></data>
   <data name="CopySavedFileError" xml:space="preserve"><value>Die gespeicherte Datei konnte nicht in die Zwischenablage kopiert werden.</value></data>
-  <data name="SavedSizeOpenFormat" xml:space="preserve"><value>Gespeichert · {0:0.0} MB · Öffnen</value></data>
+  <data name="SavedSizeOpenFormat" xml:space="preserve"><value>✓ {0:0.0} MB · Gespeichert</value></data>
   <data name="RecordingCountdown" xml:space="preserve"><value>Aufnahme-Countdown</value></data>
   <data name="CapturePerformanceWarningFormat" xml:space="preserve"><value>Leistung niedrig · {0:0.0}/{1} FPS</value></data>
   <data name="AutomaticStopAndSave" xml:space="preserve"><value>Automatisch stoppen und speichern</value></data>
@@ -41,4 +41,13 @@
   <data name="TenSeconds" xml:space="preserve"><value>10 Sekunden</value></data>
   <data name="FifteenSeconds" xml:space="preserve"><value>15 Sekunden</value></data>
   <data name="ThirtySeconds" xml:space="preserve"><value>30 Sekunden</value></data>
+  <data name="CopySavedFile" xml:space="preserve"><value>Gespeicherte Datei kopieren</value></data>
+  <data name="CopySavedPath" xml:space="preserve"><value>Gespeicherten Pfad kopieren</value></data>
+  <data name="NoRecentResult" xml:space="preserve"><value>Noch kein gespeichertes Ergebnis.</value></data>
+  <data name="SavedFileMissing" xml:space="preserve"><value>Die gespeicherte Datei ist nicht mehr verfügbar.</value></data>
+  <data name="ClipboardChanged" xml:space="preserve"><value>Die Zwischenablage wurde geändert. Kopieren Sie erneut über das Ergebnismenü.</value></data>
+  <data name="PathCopied" xml:space="preserve"><value>Pfad kopiert</value></data>
+  <data name="FileCopied" xml:space="preserve"><value>Datei kopiert</value></data>
+  <data name="SavedSizeRetryFormat" xml:space="preserve"><value>✓ {0:0.0} MB · Gespeichert · Kopieren wiederholen</value></data>
+  <data name="HotKeyMigrated" xml:space="preserve"><value>F12 wurde durch Ctrl+Shift+R ersetzt. Sie können dies in den Einstellungen ändern.</value></data>
 </root>

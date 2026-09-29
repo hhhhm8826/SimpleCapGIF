@@ -14,6 +14,7 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
     private PixelRect _region = new(0, 0, 800, 450);
     private CaptureUiState _state = CaptureUiState.Selecting;
     private string _statusText = string.Empty;
+    private string _noticeText = string.Empty;
     private int _countdownSeconds;
     private TimeSpan _elapsed;
     private long _estimatedBytes;
@@ -139,6 +140,13 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
         get => _statusText;
         set => SetField(ref _statusText, value);
     }
+
+    public string NoticeText
+    {
+        get => _noticeText;
+        set { if (SetField(ref _noticeText, value)) OnPropertyChanged(nameof(HasNotice)); }
+    }
+    public bool HasNotice => !string.IsNullOrEmpty(NoticeText);
 
     public TimeSpan Elapsed
     {

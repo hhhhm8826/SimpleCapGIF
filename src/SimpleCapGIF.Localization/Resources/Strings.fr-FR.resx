@@ -26,14 +26,14 @@
   <data name="RecordingHotKey" xml:space="preserve"><value>Raccourci enregistrer/arrêter</value></data>
   <data name="HotKeyDisabled" xml:space="preserve"><value>Désactivé</value></data>
   <data name="CancelWithoutSaving" xml:space="preserve"><value>Annuler sans enregistrer</value></data>
-  <data name="CancelWithoutSavingHotKey" xml:space="preserve"><value>Annuler sans enregistrer · Ctrl+Shift+F12</value></data>
-  <data name="HotKeyUnavailableFormat" xml:space="preserve"><value>Le raccourci {0} est déjà utilisé. Choisissez-en un autre dans les paramètres.</value></data>
+  <data name="CancelWithoutSavingHotKey" xml:space="preserve"><value>Annuler sans enregistrer · Ctrl+Shift+F11</value></data>
+  <data name="HotKeyUnavailableFormat" xml:space="preserve"><value>Impossible d’enregistrer {0}. Choisissez un autre raccourci dans les paramètres. Les boutons d’enregistrement restent disponibles.</value></data>
   <data name="SaveSettingsError" xml:space="preserve"><value>Impossible d’enregistrer les paramètres.</value></data>
   <data name="OpenSavedFile" xml:space="preserve"><value>Ouvrir le fichier enregistré</value></data>
   <data name="OpenSavedFileError" xml:space="preserve"><value>Impossible d’ouvrir le fichier enregistré.</value></data>
-  <data name="SavedSizeCopiedOpenFormat" xml:space="preserve"><value>Enregistré · {0:0.0} MB · Copié · Ouvrir</value></data>
+  <data name="SavedSizeCopiedOpenFormat" xml:space="preserve"><value>✓ {0:0.0} MB · Copié</value></data>
   <data name="CopySavedFileError" xml:space="preserve"><value>Impossible de copier le fichier enregistré dans le presse-papiers.</value></data>
-  <data name="SavedSizeOpenFormat" xml:space="preserve"><value>Enregistré · {0:0.0} MB · Ouvrir</value></data>
+  <data name="SavedSizeOpenFormat" xml:space="preserve"><value>✓ {0:0.0} MB · Enregistré</value></data>
   <data name="RecordingCountdown" xml:space="preserve"><value>Compte à rebours d’enregistrement</value></data>
   <data name="CapturePerformanceWarningFormat" xml:space="preserve"><value>Performances faibles · {0:0.0}/{1} FPS</value></data>
   <data name="AutomaticStopAndSave" xml:space="preserve"><value>Arrêt et enregistrement automatiques</value></data>
@@ -41,4 +41,13 @@
   <data name="TenSeconds" xml:space="preserve"><value>10 secondes</value></data>
   <data name="FifteenSeconds" xml:space="preserve"><value>15 secondes</value></data>
   <data name="ThirtySeconds" xml:space="preserve"><value>30 secondes</value></data>
+  <data name="CopySavedFile" xml:space="preserve"><value>Copier le fichier enregistré</value></data>
+  <data name="CopySavedPath" xml:space="preserve"><value>Copier le chemin enregistré</value></data>
+  <data name="NoRecentResult" xml:space="preserve"><value>Aucun résultat enregistré pour le moment.</value></data>
+  <data name="SavedFileMissing" xml:space="preserve"><value>Le fichier enregistré n’est plus disponible.</value></data>
+  <data name="ClipboardChanged" xml:space="preserve"><value>Le presse-papiers a changé. Copiez à nouveau depuis le menu du résultat.</value></data>
+  <data name="PathCopied" xml:space="preserve"><value>Chemin copié</value></data>
+  <data name="FileCopied" xml:space="preserve"><value>Fichier copié</value></data>
+  <data name="SavedSizeRetryFormat" xml:space="preserve"><value>✓ {0:0.0} MB · Enregistré · Réessayer la copie</value></data>
+  <data name="HotKeyMigrated" xml:space="preserve"><value>F12 a été remplacé par Ctrl+Shift+R. Vous pouvez le modifier dans les paramètres.</value></data>
 </root>

@@ -27,14 +27,14 @@
   <data name="RecordingHotKey" xml:space="preserve"><value>录制/停止快捷键</value></data>
   <data name="HotKeyDisabled" xml:space="preserve"><value>关闭</value></data>
   <data name="CancelWithoutSaving" xml:space="preserve"><value>取消且不保存</value></data>
-  <data name="CancelWithoutSavingHotKey" xml:space="preserve"><value>取消且不保存 · Ctrl+Shift+F12</value></data>
-  <data name="HotKeyUnavailableFormat" xml:space="preserve"><value>快捷键 {0} 已被占用。请在设置中选择其他快捷键。</value></data>
+  <data name="CancelWithoutSavingHotKey" xml:space="preserve"><value>取消且不保存 · Ctrl+Shift+F11</value></data>
+  <data name="HotKeyUnavailableFormat" xml:space="preserve"><value>无法注册{0}。请在设置中选择其他快捷键，录制按钮仍可使用。</value></data>
   <data name="SaveSettingsError" xml:space="preserve"><value>无法保存设置。</value></data>
   <data name="OpenSavedFile" xml:space="preserve"><value>打开已保存的文件</value></data>
   <data name="OpenSavedFileError" xml:space="preserve"><value>无法打开已保存的文件。</value></data>
-  <data name="SavedSizeCopiedOpenFormat" xml:space="preserve"><value>已保存 · {0:0.0} MB · 已复制 · 打开</value></data>
+  <data name="SavedSizeCopiedOpenFormat" xml:space="preserve"><value>✓ {0:0.0} MB · 已复制</value></data>
   <data name="CopySavedFileError" xml:space="preserve"><value>无法将已保存的文件复制到剪贴板。</value></data>
-  <data name="SavedSizeOpenFormat" xml:space="preserve"><value>已保存 · {0:0.0} MB · 打开</value></data>
+  <data name="SavedSizeOpenFormat" xml:space="preserve"><value>✓ {0:0.0} MB · 已保存</value></data>
   <data name="RecordingCountdown" xml:space="preserve"><value>录制开始倒计时</value></data>
   <data name="CapturePerformanceWarningFormat" xml:space="preserve"><value>性能下降 · {0:0.0}/{1} FPS</value></data>
   <data name="AutomaticStopAndSave" xml:space="preserve"><value>自动停止并保存</value></data>
@@ -42,4 +42,13 @@
   <data name="TenSeconds" xml:space="preserve"><value>10 秒</value></data>
   <data name="FifteenSeconds" xml:space="preserve"><value>15 秒</value></data>
   <data name="ThirtySeconds" xml:space="preserve"><value>30 秒</value></data>
+  <data name="CopySavedFile" xml:space="preserve"><value>复制已保存的文件</value></data>
+  <data name="CopySavedPath" xml:space="preserve"><value>复制保存路径</value></data>
+  <data name="NoRecentResult" xml:space="preserve"><value>尚无已保存的结果。</value></data>
+  <data name="SavedFileMissing" xml:space="preserve"><value>找不到已保存的文件。</value></data>
+  <data name="ClipboardChanged" xml:space="preserve"><value>剪贴板已更改，请从结果菜单重新复制。</value></data>
+  <data name="PathCopied" xml:space="preserve"><value>路径已复制</value></data>
+  <data name="FileCopied" xml:space="preserve"><value>文件已复制</value></data>
+  <data name="SavedSizeRetryFormat" xml:space="preserve"><value>✓ {0:0.0} MB · 已保存 · 重试复制</value></data>
+  <data name="HotKeyMigrated" xml:space="preserve"><value>F12已更改为Ctrl+Shift+R。可在设置中选择其他快捷键。</value></data>
 </root>

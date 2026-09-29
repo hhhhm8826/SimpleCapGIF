@@ -11,8 +11,32 @@ public static class MonitorService
 {
     public static MonitorDescriptor GetMonitorAtCursor()
     {
-        var cursor = GetCursorPosition();
-        return GetMonitor(NativeMethods.MonitorFromPoint(new NativeMethods.NativePoint(cursor.X, cursor.Y), NativeMethods.MonitorDefaultToNearest));
+        if (NativeMethods.GetCursorPos(out var cursor))
+            return GetMonitor(NativeMethods.MonitorFromPoint(cursor, NativeMethods.MonitorDefaultToNearest));
+        return GetMonitor(NativeMethods.MonitorFromPoint(new NativeMethods.NativePoint(0, 0), 1));
+    }
+
+    public static IReadOnlyList<MonitorDescriptor> GetMonitors()
+    {
+        var handles = new List<nint>();
+        if (!NativeMethods.EnumDisplayMonitors(0, 0, (monitor, _, _, _) =>
+            { handles.Add(monitor); return true; }, 0))
+            throw new Win32Exception(Marshal.GetLastWin32Error());
+        return handles.Select(GetMonitor).ToArray();
+    }
+
+    private static string GetPersistentId(string deviceName)
+    {
+        var ids = new List<string>();
+        for (uint index = 0; ; index++)
+        {
+            var device = new NativeMethods.DisplayDevice { Size = (uint)Marshal.SizeOf<NativeMethods.DisplayDevice>() };
+            if (!NativeMethods.EnumDisplayDevices(deviceName, index, ref device, 1)) break;
+            if ((device.StateFlags & 1) != 0 && !string.IsNullOrWhiteSpace(device.DeviceId)) ids.Add(device.DeviceId);
+        }
+
+        // Mirrored/ambiguous outputs deliberately use the size-only fallback.
+        return ids.Count == 1 ? ids[0] : string.Empty;
     }
 
     public static PixelPoint GetCursorPosition()
@@ -71,7 +95,7 @@ public static class MonitorService
             ToPixelRect(info.Monitor),
             ToPixelRect(info.Work),
             dpiX,
-            dpiY);
+            dpiY) { PersistentId = GetPersistentId(info.DeviceName) };
     }
 
     public static bool IsHdrEnabled(MonitorDescriptor monitor)

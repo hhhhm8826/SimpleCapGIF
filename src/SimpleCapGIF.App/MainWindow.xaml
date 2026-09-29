@@ -35,24 +35,34 @@
             BorderThickness="2"
             Background="Transparent"
             Panel.ZIndex="5">
-      <Thumb x:Name="MoveThumb"
-             Tag="Move"
-             Cursor="SizeAll"
-             Background="#01000000"
-             BorderThickness="0"
-             HorizontalAlignment="Stretch"
-             VerticalAlignment="Stretch"
-             Focusable="False"
-             AutomationProperties.Name="{x:Static localization:AppStrings.MoveCaptureRegion}"
-             DragStarted="OnMoveDragStarted"
-             DragCompleted="OnMoveDragCompleted"
-             DragDelta="OnHandleDragDelta">
-        <Thumb.Template>
-          <ControlTemplate TargetType="Thumb">
-            <Border Background="{TemplateBinding Background}" />
-          </ControlTemplate>
-        </Thumb.Template>
-      </Thumb>
+      <Grid>
+        <Thumb x:Name="MoveThumb"
+               Tag="Move"
+               Cursor="SizeAll"
+               Background="#01000000"
+               BorderThickness="0"
+               HorizontalAlignment="Stretch"
+               VerticalAlignment="Stretch"
+               Focusable="False"
+               AutomationProperties.Name="{x:Static localization:AppStrings.MoveCaptureRegion}"
+               DragStarted="OnMoveDragStarted"
+               DragCompleted="OnMoveDragCompleted"
+               DragDelta="OnHandleDragDelta">
+          <Thumb.Template>
+            <ControlTemplate TargetType="Thumb">
+              <Border Background="{TemplateBinding Background}" />
+            </ControlTemplate>
+          </Thumb.Template>
+        </Thumb>
+        <Border x:Name="SelectionBorderHighlight"
+                Margin="-1"
+                BorderBrush="White"
+                BorderThickness="2"
+                IsHitTestVisible="False"
+                Visibility="Collapsed">
+          <Border BorderBrush="Black" BorderThickness="1" />
+        </Border>
+      </Grid>
     </Border>
 
     <Thumb x:Name="TopLeftHandle" Tag="TopLeft" Cursor="SizeNWSE" Style="{StaticResource HandleStyle}" />

@@ -6,11 +6,15 @@ namespace SimpleCapGIF.Core.Services;
 public sealed class CaptureStateMachine
 {
     public CaptureUiState State { get; private set; } = CaptureUiState.Selecting;
-    public void StartCountdown() => Transition(CaptureUiState.Selecting, CaptureUiState.Countdown);
+    public void StartCountdown()
+    {
+        if (State == CaptureUiState.Completed) State = CaptureUiState.Selecting;
+        Transition(CaptureUiState.Selecting, CaptureUiState.Countdown);
+    }
 
     public void StartRecording()
     {
-        if (State is not (CaptureUiState.Selecting or CaptureUiState.Countdown))
+        if (State is not (CaptureUiState.Selecting or CaptureUiState.Countdown or CaptureUiState.Completed))
         {
             throw new InvalidOperationException(AppStrings.Format(AppStrings.InvalidStateTransitionFormat, State, CaptureUiState.Recording));
         }

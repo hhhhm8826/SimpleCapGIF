@@ -1,0 +1,24 @@
+{
+  "Capture": {
+    "Format": "WebP",
+    "OutputPreset": "P960x540",
+    "FramesPerSecond": 20,
+    "FormatUserSelected": true,
+    "PresetUserSelected": true,
+    "FpsUserSelected": true
+  },
+  "Recording": {
+    "IncludeCursor": false,
+    "StartDelaySeconds": 3,
+    "AutomaticStopSeconds": 15,
+    "GlobalHotKey": "AltF9"
+  },
+  "SaveFolder": "C:\\captures",
+  "LastCustomRegionSize": {
+    "Height": 540,
+    "Width": 960
+  },
+  "CalibrationRatios": {
+    "WebP:P960x540": 1.15
+  }
+}

@@ -22,14 +22,6 @@ using Microsoft.Win32;
 
 namespace SimpleCapGIF.App;
 
-internal enum RecordingCommand
-{
-    None,
-    Start,
-    Stop,
-    Cancel,
-}
-
 [SuppressMessage("Design", "CA1001:Types that own disposable fields should be disposable", Justification = "WPF Window owns and disposes recording resources from its Closing lifecycle.")]
 public partial class MainWindow : Window
 {
@@ -53,7 +45,8 @@ public partial class MainWindow : Window
     private GlobalHotKeyService? _globalHotKeys;
     private RecordingPreferences _recordingPreferences = RecordingPreferences.Default;
     private string? _lastOutputPath;
-    private bool _hotKeyWarningShown;
+    private long _lastOutputBytes;
+    private long _clipboardGeneration;
     private PixelRect? _customRegion;
     private OutputPreset _customPreset = CaptureSettings.Default.OutputPreset;
     private bool _customPresetUserSelected;
@@ -63,6 +56,9 @@ public partial class MainWindow : Window
     private string _saveFolder = string.Empty;
     private bool _isFullScreen;
     private bool _allowClose;
+    private bool _closingInProgress;
+    private CancellationTokenSource? _settingsDebounce;
+    private readonly SessionGeneration _sessionGeneration = new();
     private bool _borderCaptureExcluded;
     private Exception? _captureExclusionError;
     private PixelRect? _moveStartRegion;
@@ -75,6 +71,7 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         DataContext = _viewModel;
+        AddHandler(Thumb.DragCompletedEvent, new DragCompletedEventHandler(OnRegionDragCompleted));
         _statisticsTimer.Tick += OnStatisticsTick;
         _viewModel.PropertyChanged += (_, args) =>
         {
@@ -112,13 +109,13 @@ public partial class MainWindow : Window
             _recordingPreferences = settings.Recording?.Validate() ?? RecordingPreferences.Default;
             _saveFolder = settings.SaveFolder;
 
-            var initialWidth = Math.Clamp(settings.LastCustomRegionSize.Width, SelectionRegionService.MinimumWidth, _monitor.Bounds.Width);
-            var initialHeight = Math.Clamp(settings.LastCustomRegionSize.Height, SelectionRegionService.MinimumHeight, _monitor.Bounds.Height);
-            _viewModel.Region = new PixelRect(
-                _monitor.Bounds.X + ((_monitor.Bounds.Width - initialWidth) / 2),
-                _monitor.Bounds.Y + ((_monitor.Bounds.Height - initialHeight) / 2),
-                initialWidth,
-                initialHeight);
+            var monitors = MonitorService.GetMonitors();
+            var restored = RegionRestoreService.Restore(settings.LastCustomRegion, settings.LastCustomRegionSize,
+                monitors.Select(m => new RegionRestoreService.Monitor(m.PersistentId, m.Bounds)).ToArray(),
+                new RegionRestoreService.Monitor(_monitor.PersistentId, _monitor.Bounds));
+            _monitor = monitors.FirstOrDefault(m => m.Bounds == restored.Monitor.Bounds) ?? _monitor;
+            PositionBorderWindow();
+            _viewModel.Region = restored.Region;
             _customRegion = _viewModel.Region;
             _customPreset = _viewModel.SelectedPreset;
             _customPresetUserSelected = _viewModel.Settings.PresetUserSelected;
@@ -196,6 +193,25 @@ public partial class MainWindow : Window
         _customRegion = _viewModel.Region;
     }
 
+    private void OnRegionDragCompleted(object sender, DragCompletedEventArgs e)
+    {
+        if (_viewModel.State != CaptureUiState.Selecting || _isFullScreen) return;
+        _customRegion = _viewModel.Region;
+        _ = SaveCommittedSettingsAsync();
+    }
+
+    private async Task SaveCommittedSettingsAsync()
+    {
+        _settingsDebounce?.Cancel();
+        using var debounce = new CancellationTokenSource();
+        _settingsDebounce = debounce;
+        try { await Task.Delay(150, debounce.Token); }
+        catch (OperationCanceledException) { return; }
+        finally { if (_settingsDebounce == debounce) _settingsDebounce = null; }
+        var error = await TrySaveSettingsAsync(SaveSettingsAsync);
+        if (error is not null) ShowNotice(AppStrings.SaveSettingsError, error);
+    }
+
     private void OnToggleFullScreenClick(object? sender, EventArgs e)
     {
         if (_monitor is null) return;
@@ -227,7 +243,7 @@ public partial class MainWindow : Window
         }
         catch (Exception exception)
         {
-            ShowError(AppStrings.SaveFolderSettingsError, exception);
+            ShowNotice(AppStrings.SaveFolderSettingsError, exception);
         }
     }
 
@@ -235,17 +251,20 @@ public partial class MainWindow : Window
 
     private async Task StartRecordingAsync()
     {
-        if (_viewModel.State != CaptureUiState.Selecting) return;
-        await _commandGate.WaitAsync();
+        if (_closingInProgress || _viewModel.State is not (CaptureUiState.Selecting or CaptureUiState.Completed)) return;
+        if (!await _commandGate.WaitAsync(0)) return;
         try
         {
-            if (_viewModel.State != CaptureUiState.Selecting) return;
+            if (_closingInProgress || _viewModel.State is not (CaptureUiState.Selecting or CaptureUiState.Completed)) return;
             if (!_borderCaptureExcluded || _toolbarWindow?.IsCaptureExcluded != true)
             {
                 throw _captureExclusionError ?? new InvalidOperationException(AppStrings.CaptureUiExclusionUnavailable);
             }
 
             _completionCancellation?.Cancel();
+            ++_clipboardGeneration;
+            _viewModel.NoticeText = string.Empty;
+            var generation = _sessionGeneration.Advance();
             _toolbarWindow?.CloseMenus();
             _toolchain ??= FfmpegToolchain.Resolve();
             _operationCancellation = new CancellationTokenSource();
@@ -268,7 +287,11 @@ public partial class MainWindow : Window
                 _toolchain,
                 _viewModel.SelectedFormat,
                 Path.Combine(_sessionDirectory, "Estimate"),
-                sample => Dispatcher.BeginInvoke(() => _sizeEstimator.AddSample(sample)));
+                sample => Dispatcher.BeginInvoke(() =>
+                {
+                    if (generation == _sessionGeneration.Current && _viewModel.State == CaptureUiState.Recording)
+                        _sizeEstimator.AddSample(sample);
+                }));
             _captureSession = new DxgiCaptureSession(_toolchain, _sampleEstimator);
             _viewModel.Elapsed = TimeSpan.Zero;
             _viewModel.EstimatedBytes = 0;
@@ -312,10 +335,12 @@ public partial class MainWindow : Window
     private async Task StopRecordingAsync()
     {
         if (_viewModel.State != CaptureUiState.Recording || _captureSession is null || _toolchain is null) return;
+        var generation = _sessionGeneration.Current;
         await _commandGate.WaitAsync();
+        var completed = false;
         try
         {
-            if (_viewModel.State != CaptureUiState.Recording || _captureSession is null || _toolchain is null) return;
+            if (generation != _sessionGeneration.Current || _viewModel.State != CaptureUiState.Recording || _captureSession is null || _toolchain is null) return;
             CancelAutomaticStopTimer();
             _statisticsTimer.Stop();
             _stateMachine.StartEncoding();
@@ -340,17 +365,13 @@ public partial class MainWindow : Window
             }
             _viewModel.EstimatedBytes = result.Bytes;
             _lastOutputPath = result.Path;
-            var clipboardError = TryCopySavedFile(_lastOutputPath, SavedFileClipboard.Copy);
-            _viewModel.StatusText = AppStrings.Format(
-                clipboardError is null ? AppStrings.SavedSizeCopiedOpenFormat : AppStrings.SavedSizeOpenFormat,
-                result.Bytes / 1_000_000d);
-            CleanupSession();
-            _stateMachine.Complete();
-            _viewModel.State = CaptureUiState.Completed;
-            if (clipboardError is not null) ShowError(AppStrings.CopySavedFileError, clipboardError);
-            var settingsSaveError = await TrySaveSettingsAsync(SaveSettingsAsync);
-            if (settingsSaveError is not null) ShowError(AppStrings.SaveSettingsError, settingsSaveError);
-            StartCompletionTimeout();
+            _lastOutputBytes = result.Bytes;
+            _viewModel.StatusText = AppStrings.Format(AppStrings.SavedSizeOpenFormat, result.Bytes / 1_000_000d);
+            try { CleanupSession(); }
+            catch (Exception cleanupError) { Trace.TraceError("Completed session cleanup failed: {0}", cleanupError); }
+            _operationCancellation?.Dispose();
+            _operationCancellation = null;
+            completed = true;
         }
         catch (OperationCanceledException)
         {
@@ -368,6 +389,60 @@ public partial class MainWindow : Window
         {
             _commandGate.Release();
         }
+        if (completed && !_closingInProgress)
+        {
+            _stateMachine.Complete();
+            _viewModel.State = CaptureUiState.Completed;
+            StartCompletionTimeout();
+            _ = CompleteSecondaryTasksAsync(_lastOutputPath!, generation);
+        }
+    }
+
+    private async Task CompleteSecondaryTasksAsync(string path, long generation)
+    {
+        var settingsSave = TrySaveSettingsAsync(SaveSettingsAsync);
+        await CopyRecentResultAsync(pathOnly: false, automatic: true);
+        var error = await settingsSave;
+        if (error is not null)
+        {
+            Trace.TraceError("Completed settings save failed: {0}", error);
+            if (!_closingInProgress && _lastOutputPath == path && generation == _sessionGeneration.Current)
+                ShowNotice(AppStrings.SaveSettingsError);
+        }
+    }
+
+    private async Task CopyRecentResultAsync(bool pathOnly, bool automatic = false)
+    {
+        if (_closingInProgress || _viewModel.State is not (CaptureUiState.Selecting or CaptureUiState.Completed)) return;
+        if (string.IsNullOrWhiteSpace(_lastOutputPath)) { ShowNotice(AppStrings.NoRecentResult); return; }
+        var path = _lastOutputPath;
+        var request = ++_clipboardGeneration;
+        var generation = _sessionGeneration.Current;
+        var sequence = SavedFileClipboard.GetSequenceNumber();
+        var owner = new WindowInteropHelper(this).Handle;
+        var status = await ClipboardRetryService.CopyAsync(
+            () => SavedFileClipboard.TryCopy(owner, path, pathOnly, sequence),
+            () => !_closingInProgress && request == _clipboardGeneration);
+        if (request != _clipboardGeneration || _closingInProgress || status == ClipboardCopyStatus.Canceled) return;
+        if (generation == _sessionGeneration.Current && _viewModel.State == CaptureUiState.Completed && !pathOnly)
+            _viewModel.StatusText = AppStrings.Format(status == ClipboardCopyStatus.Copied
+                ? AppStrings.SavedSizeCopiedOpenFormat : AppStrings.SavedSizeRetryFormat, _lastOutputBytes / 1_000_000d);
+        if (status == ClipboardCopyStatus.Copied)
+        {
+            if (!automatic) ShowNotice(pathOnly ? AppStrings.PathCopied : AppStrings.FileCopied);
+        }
+        else ShowNotice(status switch
+        {
+            ClipboardCopyStatus.MissingFile => AppStrings.SavedFileMissing,
+            ClipboardCopyStatus.Changed => AppStrings.ClipboardChanged,
+            _ => AppStrings.CopySavedFileError,
+        });
+    }
+
+    private void ShowNotice(string message, Exception? error = null)
+    {
+        if (error is not null) Trace.TraceError("{0}: {1}", message, error);
+        if (!_closingInProgress) _viewModel.NoticeText = message;
     }
 
     private void OnStatisticsTick(object? sender, EventArgs e)
@@ -407,9 +482,15 @@ public partial class MainWindow : Window
         catch (Exception exception)
         {
             if (_captureSession != session || _viewModel.State != CaptureUiState.Recording) return;
-            await AbortCurrentOperationAsync();
-            ReturnToSelecting();
-            ShowError(AppStrings.CaptureStoppedError, exception);
+            await _commandGate.WaitAsync(CancellationToken.None);
+            try
+            {
+                if (_captureSession != session || _viewModel.State != CaptureUiState.Recording) return;
+                await AbortCurrentOperationAsync();
+                ReturnToSelecting();
+                ShowError(AppStrings.CaptureStoppedError, exception);
+            }
+            finally { _commandGate.Release(); }
         }
     }
 
@@ -423,11 +504,12 @@ public partial class MainWindow : Window
     private async Task CancelRecordingAsync()
     {
         if (_viewModel.State is not (CaptureUiState.Countdown or CaptureUiState.Recording)) return;
+        var generation = _sessionGeneration.Current;
         _operationCancellation?.Cancel();
         await _commandGate.WaitAsync();
         try
         {
-            if (_viewModel.State is not (CaptureUiState.Countdown or CaptureUiState.Recording)) return;
+            if (generation != _sessionGeneration.Current || _viewModel.State is not (CaptureUiState.Countdown or CaptureUiState.Recording)) return;
             await AbortCurrentOperationAsync();
             ReturnToSelecting();
         }
@@ -439,17 +521,19 @@ public partial class MainWindow : Window
 
     private void OnOpenResultRequested(object? sender, EventArgs e)
     {
-        if (_viewModel.State != CaptureUiState.Completed || string.IsNullOrWhiteSpace(_lastOutputPath)) return;
+        if (_viewModel.State is not (CaptureUiState.Selecting or CaptureUiState.Completed)) return;
+        if (string.IsNullOrWhiteSpace(_lastOutputPath)) { ShowNotice(AppStrings.NoRecentResult); return; }
+        if (!File.Exists(_lastOutputPath)) { ShowNotice(AppStrings.SavedFileMissing); return; }
         try
         {
             if (!File.Exists(_lastOutputPath)) throw new FileNotFoundException(AppStrings.OpenSavedFileError, _lastOutputPath);
             SavedFileLauncher.Open(_lastOutputPath);
             _completionCancellation?.Cancel();
-            ReturnToSelecting();
+            if (_viewModel.State == CaptureUiState.Completed) ReturnToSelecting();
         }
         catch (Exception exception)
         {
-            ShowError(AppStrings.OpenSavedFileError, exception);
+            ShowNotice(AppStrings.OpenSavedFileError, exception);
         }
     }
 
@@ -458,15 +542,15 @@ public partial class MainWindow : Window
         _completionCancellation?.Cancel();
         _completionCancellation?.Dispose();
         _completionCancellation = new CancellationTokenSource();
-        _ = ReturnAfterCompletionDelayAsync(_completionCancellation.Token);
+        _ = ReturnAfterCompletionDelayAsync(_sessionGeneration.Current, _completionCancellation.Token);
     }
 
-    private async Task ReturnAfterCompletionDelayAsync(CancellationToken cancellationToken)
+    private async Task ReturnAfterCompletionDelayAsync(long generation, CancellationToken cancellationToken)
     {
         try
         {
-            await Task.Delay(TimeSpan.FromSeconds(5), cancellationToken);
-            if (_viewModel.State == CaptureUiState.Completed) ReturnToSelecting();
+            await _sessionGeneration.AfterAsync(generation, Task.Delay(TimeSpan.FromSeconds(5), cancellationToken),
+                () => { if (_viewModel.State == CaptureUiState.Completed) ReturnToSelecting(); }, cancellationToken);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
@@ -480,14 +564,16 @@ public partial class MainWindow : Window
         _automaticStopCancellation = new CancellationTokenSource();
         _ = StopAfterConfiguredDurationAsync(
             TimeSpan.FromSeconds(_recordingPreferences.AutomaticStopSeconds),
+            _sessionGeneration.Current,
             _automaticStopCancellation.Token);
     }
 
-    private async Task StopAfterConfiguredDurationAsync(TimeSpan duration, CancellationToken cancellationToken)
+    private async Task StopAfterConfiguredDurationAsync(TimeSpan duration, long generation, CancellationToken cancellationToken)
     {
         try
         {
-            await WaitForAutomaticStopAsync(duration, StopRecordingAsync, cancellationToken);
+            await WaitForAutomaticStopAsync(duration,
+                () => generation == _sessionGeneration.Current ? StopRecordingAsync() : Task.CompletedTask, cancellationToken);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
@@ -499,6 +585,7 @@ public partial class MainWindow : Window
         ArgumentOutOfRangeException.ThrowIfLessThan(duration, TimeSpan.Zero);
         ArgumentNullException.ThrowIfNull(stopRecording);
         await Task.Delay(duration, cancellationToken);
+        cancellationToken.ThrowIfCancellationRequested();
         await stopRecording();
     }
 
@@ -549,10 +636,8 @@ public partial class MainWindow : Window
         }
         catch (Exception exception)
         {
-            if (hotKeyChanged) _globalHotKeys?.TrySetToggle(previous.GlobalHotKey);
-            _recordingPreferences = previous;
-            _toolbarWindow?.SetRecordingPreferences(previous);
-            ShowError(AppStrings.SaveSettingsError, exception);
+            // Keep the successfully registered runtime choice; shutdown can retry persistence.
+            ShowNotice(AppStrings.SaveSettingsError, exception);
         }
     }
 
@@ -560,15 +645,23 @@ public partial class MainWindow : Window
     {
         _globalHotKeys = new GlobalHotKeyService(new WindowInteropHelper(this).Handle);
         _globalHotKeys.Pressed += OnGlobalHotKeyPressed;
-        if (!_globalHotKeys.TrySetToggle(_recordingPreferences.GlobalHotKey))
+        var savedPreset = _recordingPreferences.GlobalHotKey;
+        var notices = new List<string>();
+        if (!_globalHotKeys.TryRestoreToggle(savedPreset))
         {
-            ShowHotKeyUnavailable(GetHotKeyDisplayName(_recordingPreferences.GlobalHotKey));
+            notices.Add(AppStrings.Format(AppStrings.HotKeyUnavailableFormat,
+                GetHotKeyDisplayName(savedPreset == GlobalHotKeyPreset.F12 ? GlobalHotKeyPreset.ControlShiftR : savedPreset)));
         }
+        else if (savedPreset == GlobalHotKeyPreset.F12) notices.Add(AppStrings.HotKeyMigrated);
+        _recordingPreferences = _recordingPreferences with { GlobalHotKey = _globalHotKeys.TogglePreset };
+        _toolbarWindow?.SetRecordingPreferences(_recordingPreferences);
+        if (savedPreset != _recordingPreferences.GlobalHotKey) _ = SaveCommittedSettingsAsync();
 
         if (!_globalHotKeys.TryRegisterCancel())
         {
-            ShowHotKeyUnavailable("Ctrl+Shift+F12");
+            notices.Add(AppStrings.Format(AppStrings.HotKeyUnavailableFormat, "Ctrl+Shift+F11"));
         }
+        if (notices.Count > 0) ShowNotice(string.Join(" ", notices));
     }
 
     private void OnGlobalHotKeyPressed(GlobalHotKeyAction action)
@@ -587,33 +680,12 @@ public partial class MainWindow : Window
         }
     }
 
-    internal static RecordingCommand ResolveHotKeyCommand(GlobalHotKeyAction action, CaptureUiState state)
-    {
-        if (action == GlobalHotKeyAction.CancelRecording)
-        {
-            return state is CaptureUiState.Countdown or CaptureUiState.Recording
-                ? RecordingCommand.Cancel
-                : RecordingCommand.None;
-        }
-
-        return state switch
-        {
-            CaptureUiState.Selecting => RecordingCommand.Start,
-            CaptureUiState.Countdown => RecordingCommand.Cancel,
-            CaptureUiState.Recording => RecordingCommand.Stop,
-            _ => RecordingCommand.None,
-        };
-    }
+    internal static RecordingCommand ResolveHotKeyCommand(GlobalHotKeyAction action, CaptureUiState state) =>
+        RecordingCommandResolver.Resolve(action == GlobalHotKeyAction.CancelRecording, state);
 
     private void ShowHotKeyUnavailable(string hotKey)
     {
-        if (_hotKeyWarningShown) return;
-        _hotKeyWarningShown = true;
-        MessageBox.Show(
-            AppStrings.Format(AppStrings.HotKeyUnavailableFormat, hotKey),
-            AppStrings.AppName,
-            MessageBoxButton.OK,
-            MessageBoxImage.Information);
+        ShowNotice(AppStrings.Format(AppStrings.HotKeyUnavailableFormat, hotKey));
     }
 
     private static string GetHotKeyDisplayName(GlobalHotKeyPreset preset) => preset switch
@@ -627,32 +699,64 @@ public partial class MainWindow : Window
 
     private void OnPreviewKeyDown(object sender, KeyEventArgs e)
     {
+        if (TryHandleCopyKey(e)) return;
         if (e.Key != Key.Escape) return;
         e.Handled = true;
         _ = CancelRecordingAsync();
     }
 
+    private bool TryHandleCopyKey(KeyEventArgs e)
+    {
+        if (!ShouldCopyRecentResult(_viewModel.State, IsKeyboardFocusWithin || _toolbarWindow?.IsKeyboardFocusWithin == true,
+            IsEditingControl(Keyboard.FocusedElement as DependencyObject), e.Key, Keyboard.Modifiers)) return false;
+        e.Handled = true;
+        if (!e.IsRepeat) _ = CopyRecentResultAsync((Keyboard.Modifiers & ModifierKeys.Shift) != 0);
+        return true;
+    }
+
+    internal static bool ShouldCopyRecentResult(CaptureUiState state, bool focused, bool editing, Key key, ModifierKeys modifiers) =>
+        focused && !editing && state is CaptureUiState.Selecting or CaptureUiState.Completed && key == Key.C &&
+        modifiers is ModifierKeys.Control or (ModifierKeys.Control | ModifierKeys.Shift);
+
+    private static bool IsEditingControl(DependencyObject? source)
+    {
+        for (var current = source; current is not null; current = System.Windows.Media.VisualTreeHelper.GetParent(current))
+            if (current is TextBoxBase or PasswordBox or ComboBox { IsEditable: true }) return true;
+        return false;
+    }
+
     private async void OnClosing(object? sender, CancelEventArgs e)
     {
+        if (_allowClose) return;
+        e.Cancel = true;
+        if (_closingInProgress) return;
+        _closingInProgress = true;
+        IsEnabled = false;
+        ++_clipboardGeneration;
+        _settingsDebounce?.Cancel();
         CancelAutomaticStopTimer();
         _globalHotKeys?.Dispose();
         _globalHotKeys = null;
         _completionCancellation?.Cancel();
         _toolbarWindow?.Close();
         _toolbarWindow = null;
-        if (_allowClose || (_captureSession is null && _viewModel.State == CaptureUiState.Selecting)) return;
-        e.Cancel = true;
-        _allowClose = true;
         _operationCancellation?.Cancel();
         await _commandGate.WaitAsync();
         try
         {
             await AbortCurrentOperationAsync();
         }
+        catch (Exception exception)
+        {
+            Trace.TraceError("Capture cleanup failed: {0}", exception);
+        }
         finally
         {
             _commandGate.Release();
         }
+        var settingsError = await TrySaveSettingsAsync(SaveSettingsAsync);
+        if (settingsError is not null) Trace.TraceError("Settings save on exit failed: {0}", settingsError);
+        _allowClose = true;
         Close();
     }
 
@@ -675,6 +779,8 @@ public partial class MainWindow : Window
             Recording = _recordingPreferences,
             SaveFolder = _saveFolder,
             LastCustomRegionSize = (_customRegion ?? _viewModel.Region).Size,
+            LastCustomRegion = _monitor is null ? null : RegionRestoreService.Remember(
+                _monitor.PersistentId, _monitor.Bounds, _customRegion ?? _viewModel.Region),
             CalibrationRatios = new Dictionary<string, double>(_calibrationRatios),
         });
     }
@@ -739,6 +845,7 @@ public partial class MainWindow : Window
 
     private void ReturnToSelecting()
     {
+        var generation = _sessionGeneration.Advance();
         CancelAutomaticStopTimer();
         if (_stateMachine.State != CaptureUiState.Selecting) _stateMachine.ReturnToSelecting();
         _deferSelectingToolbarPlacement = true;
@@ -749,6 +856,7 @@ public partial class MainWindow : Window
         _operationCancellation = null;
         Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () =>
         {
+            if (generation != _sessionGeneration.Current) return;
             if (_viewModel.State != CaptureUiState.Selecting)
             {
                 _deferSelectingToolbarPlacement = false;
@@ -787,6 +895,7 @@ public partial class MainWindow : Window
         {
             _acceptedPreset = selected;
             _acceptedPresetUserSelected = _viewModel.Settings.PresetUserSelected;
+            _ = SaveCommittedSettingsAsync();
             return;
         }
 
@@ -811,6 +920,7 @@ public partial class MainWindow : Window
         _customPresetUserSelected = _viewModel.Settings.PresetUserSelected;
         _acceptedPreset = selected;
         _acceptedPresetUserSelected = _viewModel.Settings.PresetUserSelected;
+        _ = SaveCommittedSettingsAsync();
     }
 
     private void SetAcceptedPreset(OutputPreset preset, bool userSelected)
@@ -829,12 +939,16 @@ public partial class MainWindow : Window
             Owner = this,
             DataContext = _viewModel,
         };
+        _toolbarWindow.SizeChanged += (_, _) => UpdateVisualLayout();
         _toolbarWindow.FullScreenRequested += OnToggleFullScreenClick;
         _toolbarWindow.FolderRequested += OnChooseFolderClick;
         _toolbarWindow.RecordRequested += OnRecordClick;
         _toolbarWindow.StopRequested += OnStopClick;
         _toolbarWindow.CancelRequested += OnCancelRequested;
         _toolbarWindow.OpenResultRequested += OnOpenResultRequested;
+        _toolbarWindow.CopyResultRequested += (_, _) => _ = CopyRecentResultAsync(pathOnly: false);
+        _toolbarWindow.CopyPathRequested += (_, _) => _ = CopyRecentResultAsync(pathOnly: true);
+        _toolbarWindow.CopyKeyRequested += TryHandleCopyKey;
         _toolbarWindow.OpenFolderRequested += OnOpenFolderClick;
         _toolbarWindow.IncludeCursorRequested += OnIncludeCursorRequested;
         _toolbarWindow.StartDelayRequested += OnStartDelayRequested;
@@ -879,6 +993,9 @@ public partial class MainWindow : Window
         SelectionBorder.BorderBrush = _viewModel.State == CaptureUiState.Recording
             ? new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(235, 48, 58))
             : (System.Windows.Media.Brush)FindResource("AccentBrush");
+        SelectionBorderHighlight.Visibility = _viewModel.State is CaptureUiState.Selecting or CaptureUiState.Countdown
+            ? Visibility.Visible
+            : Visibility.Collapsed;
 
         var handlesVisible = _viewModel.State == CaptureUiState.Selecting && !_isFullScreen ? Visibility.Visible : Visibility.Collapsed;
         PositionHandle(TopLeftHandle, localX, localY, handlesVisible);

@@ -81,14 +81,14 @@
   <data name="RecordingHotKey" xml:space="preserve"><value>録画開始/停止のショートカット</value></data>
   <data name="HotKeyDisabled" xml:space="preserve"><value>オフ</value></data>
   <data name="CancelWithoutSaving" xml:space="preserve"><value>保存せずにキャンセル</value></data>
-  <data name="CancelWithoutSavingHotKey" xml:space="preserve"><value>保存せずにキャンセル · Ctrl+Shift+F12</value></data>
-  <data name="HotKeyUnavailableFormat" xml:space="preserve"><value>{0} ショートカットは既に使用されています。設定で別のショートカットを選択してください。</value></data>
+  <data name="CancelWithoutSavingHotKey" xml:space="preserve"><value>保存せずにキャンセル · Ctrl+Shift+F11</value></data>
+  <data name="HotKeyUnavailableFormat" xml:space="preserve"><value>{0}を登録できませんでした。設定で別のキーを選択してください。録画ボタンは引き続き使用できます。</value></data>
   <data name="SaveSettingsError" xml:space="preserve"><value>設定を保存できませんでした。</value></data>
   <data name="OpenSavedFile" xml:space="preserve"><value>保存したファイルを開く</value></data>
   <data name="OpenSavedFileError" xml:space="preserve"><value>保存したファイルを開けませんでした。</value></data>
-  <data name="SavedSizeCopiedOpenFormat" xml:space="preserve"><value>保存完了 · {0:0.0} MB · コピー済み · 開く</value></data>
+  <data name="SavedSizeCopiedOpenFormat" xml:space="preserve"><value>✓ {0:0.0} MB · コピー済み</value></data>
   <data name="CopySavedFileError" xml:space="preserve"><value>保存したファイルをクリップボードにコピーできませんでした。</value></data>
-  <data name="SavedSizeOpenFormat" xml:space="preserve"><value>保存完了 · {0:0.0} MB · 開く</value></data>
+  <data name="SavedSizeOpenFormat" xml:space="preserve"><value>✓ {0:0.0} MB · 保存済み</value></data>
   <data name="RecordingCountdown" xml:space="preserve"><value>録画開始カウントダウン</value></data>
   <data name="CapturePerformanceWarningFormat" xml:space="preserve"><value>性能低下 · {0:0.0}/{1} FPS</value></data>
   <data name="AutomaticStopAndSave" xml:space="preserve"><value>自動停止して保存</value></data>
@@ -96,4 +96,13 @@
   <data name="TenSeconds" xml:space="preserve"><value>10秒</value></data>
   <data name="FifteenSeconds" xml:space="preserve"><value>15秒</value></data>
   <data name="ThirtySeconds" xml:space="preserve"><value>30秒</value></data>
+  <data name="CopySavedFile" xml:space="preserve"><value>保存ファイルをコピー</value></data>
+  <data name="CopySavedPath" xml:space="preserve"><value>保存先のパスをコピー</value></data>
+  <data name="NoRecentResult" xml:space="preserve"><value>保存済みの結果はありません。</value></data>
+  <data name="SavedFileMissing" xml:space="preserve"><value>保存したファイルが見つかりません。</value></data>
+  <data name="ClipboardChanged" xml:space="preserve"><value>クリップボードが変更されました。結果メニューから再度コピーしてください。</value></data>
+  <data name="PathCopied" xml:space="preserve"><value>パスをコピーしました</value></data>
+  <data name="FileCopied" xml:space="preserve"><value>ファイルをコピーしました</value></data>
+  <data name="SavedSizeRetryFormat" xml:space="preserve"><value>✓ {0:0.0} MB · 保存済み · コピーを再試行</value></data>
+  <data name="HotKeyMigrated" xml:space="preserve"><value>F12をCtrl+Shift+Rに変更しました。設定で別のキーを選択できます。</value></data>
 </root>

@@ -26,14 +26,14 @@
   <data name="RecordingHotKey" xml:space="preserve"><value>Atalho para gravar/parar</value></data>
   <data name="HotKeyDisabled" xml:space="preserve"><value>Desativado</value></data>
   <data name="CancelWithoutSaving" xml:space="preserve"><value>Cancelar sem salvar</value></data>
-  <data name="CancelWithoutSavingHotKey" xml:space="preserve"><value>Cancelar sem salvar · Ctrl+Shift+F12</value></data>
-  <data name="HotKeyUnavailableFormat" xml:space="preserve"><value>O atalho {0} já está em uso. Escolha outro atalho nas Configurações.</value></data>
+  <data name="CancelWithoutSavingHotKey" xml:space="preserve"><value>Cancelar sem salvar · Ctrl+Shift+F11</value></data>
+  <data name="HotKeyUnavailableFormat" xml:space="preserve"><value>Não foi possível registrar {0}. Escolha outro atalho nas Configurações; os botões de gravação continuam disponíveis.</value></data>
   <data name="SaveSettingsError" xml:space="preserve"><value>Não foi possível salvar as configurações.</value></data>
   <data name="OpenSavedFile" xml:space="preserve"><value>Abrir arquivo salvo</value></data>
   <data name="OpenSavedFileError" xml:space="preserve"><value>Não foi possível abrir o arquivo salvo.</value></data>
-  <data name="SavedSizeCopiedOpenFormat" xml:space="preserve"><value>Salvo · {0:0.0} MB · Copiado · Abrir</value></data>
+  <data name="SavedSizeCopiedOpenFormat" xml:space="preserve"><value>✓ {0:0.0} MB · Copiado</value></data>
   <data name="CopySavedFileError" xml:space="preserve"><value>Não foi possível copiar o arquivo salvo para a área de transferência.</value></data>
-  <data name="SavedSizeOpenFormat" xml:space="preserve"><value>Salvo · {0:0.0} MB · Abrir</value></data>
+  <data name="SavedSizeOpenFormat" xml:space="preserve"><value>✓ {0:0.0} MB · Salvo</value></data>
   <data name="RecordingCountdown" xml:space="preserve"><value>Contagem regressiva da gravação</value></data>
   <data name="CapturePerformanceWarningFormat" xml:space="preserve"><value>Desempenho baixo · {0:0.0}/{1} FPS</value></data>
   <data name="AutomaticStopAndSave" xml:space="preserve"><value>Parar e salvar automaticamente</value></data>
@@ -41,4 +41,13 @@
   <data name="TenSeconds" xml:space="preserve"><value>10 segundos</value></data>
   <data name="FifteenSeconds" xml:space="preserve"><value>15 segundos</value></data>
   <data name="ThirtySeconds" xml:space="preserve"><value>30 segundos</value></data>
+  <data name="CopySavedFile" xml:space="preserve"><value>Copiar arquivo salvo</value></data>
+  <data name="CopySavedPath" xml:space="preserve"><value>Copiar caminho salvo</value></data>
+  <data name="NoRecentResult" xml:space="preserve"><value>Nenhum resultado salvo ainda.</value></data>
+  <data name="SavedFileMissing" xml:space="preserve"><value>O arquivo salvo não está mais disponível.</value></data>
+  <data name="ClipboardChanged" xml:space="preserve"><value>A área de transferência mudou. Copie novamente pelo menu do resultado.</value></data>
+  <data name="PathCopied" xml:space="preserve"><value>Caminho copiado</value></data>
+  <data name="FileCopied" xml:space="preserve"><value>Arquivo copiado</value></data>
+  <data name="SavedSizeRetryFormat" xml:space="preserve"><value>✓ {0:0.0} MB · Salvo · Tentar copiar</value></data>
+  <data name="HotKeyMigrated" xml:space="preserve"><value>F12 foi substituído por Ctrl+Shift+R. Você pode alterar o atalho nas Configurações.</value></data>
 </root>

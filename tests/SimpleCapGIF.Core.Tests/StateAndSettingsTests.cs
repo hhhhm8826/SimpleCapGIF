@@ -6,6 +6,25 @@ namespace SimpleCapGIF.Core.Tests;
 
 public sealed class StateAndSettingsTests
 {
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void CompletedStartsTwentySuccessiveSessionsWithoutSelectingWait(bool delayed)
+    {
+        var sut = new CaptureStateMachine();
+        for (var i = 0; i < 20; i++)
+        {
+            Assert.Equal(RecordingCommand.Start, RecordingCommandResolver.Resolve(false, sut.State));
+            if (delayed) sut.StartCountdown();
+            sut.StartRecording();
+            Assert.Throws<InvalidOperationException>(sut.StartRecording);
+            sut.StartEncoding();
+            Assert.Equal(RecordingCommand.None, RecordingCommandResolver.Resolve(false, sut.State));
+            Assert.Throws<InvalidOperationException>(sut.StartEncoding);
+            sut.Complete();
+        }
+    }
+
     [Fact]
     public void StateMachineFollowsHappyPath()
     {
@@ -101,6 +120,8 @@ public sealed class StateAndSettingsTests
                 GlobalHotKey = GlobalHotKeyPreset.AltF9,
             },
             LastCustomRegionSize = new PixelSize(960, 540),
+            LastCustomRegion = RegionRestoreService.Remember("monitor-interface", new PixelRect(-1920, 0, 1920, 1080),
+                new PixelRect(-1600, 100, 960, 540)),
             CalibrationRatios = new Dictionary<string, double> { ["WebP:Recommended"] = 1.15 },
         };
         try
@@ -113,6 +134,8 @@ public sealed class StateAndSettingsTests
             Assert.Equal(expected.SaveFolder, actual.SaveFolder);
             Assert.Equal(expected.Recording, actual.Recording);
             Assert.Equal(expected.LastCustomRegionSize, actual.LastCustomRegionSize);
+            Assert.Equal(expected.SchemaVersion, actual.SchemaVersion);
+            Assert.Equal(expected.LastCustomRegion, actual.LastCustomRegion);
             Assert.Equal(expected.CalibrationRatios, actual.CalibrationRatios);
         }
         finally

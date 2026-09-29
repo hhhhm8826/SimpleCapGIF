@@ -21,6 +21,9 @@ public partial class ToolbarWindow : Window
     public event EventHandler? StopRequested;
     public event EventHandler? CancelRequested;
     public event EventHandler? OpenResultRequested;
+    public event EventHandler? CopyResultRequested;
+    public event EventHandler? CopyPathRequested;
+    internal event Func<KeyEventArgs, bool>? CopyKeyRequested;
     public event EventHandler? OpenFolderRequested;
     public event EventHandler? ExitRequested;
     public event Action<bool>? IncludeCursorRequested;
@@ -46,7 +49,6 @@ public partial class ToolbarWindow : Window
         TenSecondAutomaticStopMenuItem.IsChecked = preferences.AutomaticStopSeconds == 10;
         FifteenSecondAutomaticStopMenuItem.IsChecked = preferences.AutomaticStopSeconds == 15;
         ThirtySecondAutomaticStopMenuItem.IsChecked = preferences.AutomaticStopSeconds == 30;
-        F12HotKeyMenuItem.IsChecked = preferences.GlobalHotKey == GlobalHotKeyPreset.F12;
         AltF9HotKeyMenuItem.IsChecked = preferences.GlobalHotKey == GlobalHotKeyPreset.AltF9;
         ControlShiftRHotKeyMenuItem.IsChecked = preferences.GlobalHotKey == GlobalHotKeyPreset.ControlShiftR;
         DisabledHotKeyMenuItem.IsChecked = preferences.GlobalHotKey == GlobalHotKeyPreset.Disabled;
@@ -56,6 +58,7 @@ public partial class ToolbarWindow : Window
     {
         SettingsMenu.IsOpen = false;
         if (StopButton.ContextMenu is not null) StopButton.ContextMenu.IsOpen = false;
+        if (OpenResultButton.ContextMenu is not null) OpenResultButton.ContextMenu.IsOpen = false;
     }
 
     public PixelSize MeasurePhysicalSize(double scaleX, double scaleY)
@@ -85,6 +88,8 @@ public partial class ToolbarWindow : Window
     private void OnStopClick(object sender, RoutedEventArgs e) => StopRequested?.Invoke(this, EventArgs.Empty);
     private void OnCancelClick(object sender, RoutedEventArgs e) => CancelRequested?.Invoke(this, EventArgs.Empty);
     private void OnOpenResultClick(object sender, RoutedEventArgs e) => OpenResultRequested?.Invoke(this, EventArgs.Empty);
+    private void OnCopyResultClick(object sender, RoutedEventArgs e) => CopyResultRequested?.Invoke(this, EventArgs.Empty);
+    private void OnCopyPathClick(object sender, RoutedEventArgs e) => CopyPathRequested?.Invoke(this, EventArgs.Empty);
     private void OnOpenFolderClick(object sender, RoutedEventArgs e) => OpenFolderRequested?.Invoke(this, EventArgs.Empty);
     private void OnExitClick(object sender, RoutedEventArgs e) => ExitRequested?.Invoke(this, EventArgs.Empty);
 
@@ -151,6 +156,7 @@ public partial class ToolbarWindow : Window
 
     private void OnPreviewKeyDown(object sender, KeyEventArgs e)
     {
+        if (CopyKeyRequested?.Invoke(e) == true) return;
         if (e.Key != Key.Escape) return;
         e.Handled = true;
         CancelRequested?.Invoke(this, EventArgs.Empty);

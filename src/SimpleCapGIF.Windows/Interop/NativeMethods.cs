@@ -6,6 +6,29 @@ internal static partial class NativeMethods
 {
     internal const uint MonitorDefaultToNearest = 2;
     internal const uint MonitorDefaultToNull = 0;
+
+    internal delegate bool MonitorEnumCallback(nint monitor, nint dc, nint rectangle, nint data);
+
+    #pragma warning disable SYSLIB1054
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    internal static extern bool EnumDisplayMonitors(nint dc, nint clip, MonitorEnumCallback callback, nint data);
+
+    [DllImport("user32.dll", EntryPoint = "EnumDisplayDevicesW", CharSet = CharSet.Unicode)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    internal static extern bool EnumDisplayDevices(string device, uint index, ref DisplayDevice displayDevice, uint flags);
+    #pragma warning restore SYSLIB1054
+
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    internal struct DisplayDevice
+    {
+        internal uint Size;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)] internal string DeviceName;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 128)] internal string DeviceString;
+        internal uint StateFlags;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 128)] internal string DeviceId;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 128)] internal string DeviceKey;
+    }
     internal const uint WdaExcludeFromCapture = 0x00000011;
     internal const uint SwpNoActivate = 0x0010;
     internal const int GwlExStyle = -20;

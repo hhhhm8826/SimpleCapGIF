@@ -1,5 +1,13 @@
 # Decisions
 
+## 2026-09-29 — v0.3.1 persistence and repeat recording
+
+Persist one custom region using the monitor device-interface identity and relative physical pixels. Unknown or ambiguous identities fall back to the cursor/primary monitor. Keep the old size field for backward reading. In-process settings writes use frozen snapshots and one ordered queue per path. Cross-process policy is last successful atomic replacement wins, using unique process/GUID temporary files without deleting another writer's temporary data.
+
+Keep the five-second completion message but allow immediate Record/countdown from Completed. Successful output is independent of clipboard and settings failures. Retain only the latest successful result in memory. Clipboard retries stop when another operation has changed the sequence number; the sequence comparison and replacement occur under the native clipboard lock. See [Microsoft clipboard guidance](https://learn.microsoft.com/en-us/windows/win32/dataxchg/using-the-clipboard).
+
+F12 is not registered, including as the cancel key, because [Microsoft reserves it for debuggers](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-registerhotkey). Existing F12 settings attempt Ctrl+Shift+R; cancel attempts Ctrl+Shift+F11. Neither is assumed conflict-free. Registration failure is nonmodal and preserves usable recording controls.
+
 ## 2026-07-27 — Shared localization resources
 
 All visible UI, accessibility, progress, error, and exception strings live in `SimpleCapGIF.Localization`. English is the neutral fallback. A startup resolver maps Windows UI-culture variants to nine supported cultures without changing regional number/date formatting. This avoids duplicated resource sets across App, Core, and Windows and keeps messages consistent when lower-layer exceptions reach the UI.

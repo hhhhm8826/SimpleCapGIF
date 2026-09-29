@@ -19,6 +19,15 @@ public static class AppStrings
 
     private static string Value([CallerMemberName] string key = "") => Get(key);
 
+    public static string CopySavedFile => Value();
+    public static string CopySavedPath => Value();
+    public static string NoRecentResult => Value();
+    public static string SavedFileMissing => Value();
+    public static string ClipboardChanged => Value();
+    public static string PathCopied => Value();
+    public static string FileCopied => Value();
+    public static string SavedSizeRetryFormat => Value();
+
     public static string AlreadyRecording => Value();
     public static string AnimationSaveFailedFormat => Value();
     public static string AppName => Value();
@@ -58,6 +67,7 @@ public static class AppStrings
     public static string GpuScalingUnavailable => Value();
     public static string HdrWarning => Value();
     public static string HdrWarningTitle => Value();
+    public static string HotKeyMigrated => Value();
     public static string HotKeyDisabled => Value();
     public static string HotKeyUnavailableFormat => Value();
     public static string IncludeCursor => Value();

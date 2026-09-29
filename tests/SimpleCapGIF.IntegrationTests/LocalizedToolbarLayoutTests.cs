@@ -62,11 +62,21 @@ public sealed class LocalizedToolbarLayoutTests
                     Assert.InRange(Math.Abs(exitRight - frameRateRight), 0, 0.01);
 
                     var viewModel = Assert.IsType<MainWindowViewModel>(toolbar.DataContext);
+                    var actionOrigin = record.TranslatePoint(new Point(0, 0), root);
+                    var selectingWidth = toolbar.MeasurePhysicalSize(1, 1).Width;
+                    viewModel.StatusText = AppStrings.Format(AppStrings.SavedSizeRetryFormat, 30.1);
+                    viewModel.NoticeText = AppStrings.SaveSettingsError;
                     viewModel.State = SimpleCapGIF.Core.Models.CaptureUiState.Completed;
+                    var completedWidth = toolbar.MeasurePhysicalSize(1, 1).Width;
+                    Assert.True(completedWidth <= selectingWidth, $"{culture.Name}: Completed {completedWidth} exceeds Selecting {selectingWidth}; edge clamping would move the action slot.");
                     root.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
                     root.Arrange(new Rect(root.DesiredSize));
                     root.UpdateLayout();
                     var openResult = Assert.IsType<Button>(toolbar.FindName("OpenResultButton"));
+                    var recordAgain = Assert.IsType<Button>(toolbar.FindName("RecordAgainButton"));
+                    Assert.Equal(actionOrigin, recordAgain.TranslatePoint(new Point(0, 0), root));
+                    Assert.Equal(AppStrings.Record, AutomationProperties.GetName(recordAgain));
+                    Assert.True(recordAgain.IsVisible || recordAgain.ActualWidth > 0);
                     Assert.Equal(AppStrings.OpenSavedFile, openResult.ToolTip);
                     Assert.Equal(AppStrings.OpenSavedFile, AutomationProperties.GetName(openResult));
                     Assert.True(openResult.Visibility == Visibility.Visible && openResult.ActualWidth > 0, culture.Name);

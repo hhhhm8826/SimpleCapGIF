@@ -32,7 +32,7 @@ dotnet test tests/SimpleCapGIF.IntegrationTests/SimpleCapGIF.IntegrationTests.cs
 ./scripts/package.ps1
 ```
 
-The result is `artifacts/package/SimpleCapGIF-v0.3.0-win-x64.zip`. Its root contains only the self-contained single-file `SimpleCapGIF.exe` and a `resources` directory. Pinned FFmpeg binaries are under `resources/ffmpeg`; English and Korean user READMEs, image assets, licenses, and third-party notices are under `resources/docs`. Developer documentation is repository-only.
+The result is `artifacts/package/SimpleCapGIF-v0.3.1-win-x64.zip`. Its root contains only the self-contained single-file `SimpleCapGIF.exe` and a `resources` directory. Pinned FFmpeg binaries are under `resources/ffmpeg`; English and Korean user READMEs, image assets, licenses, and third-party notices are under `resources/docs`. Developer documentation is repository-only.
 
 ## Repository map
 
@@ -45,6 +45,8 @@ The result is `artifacts/package/SimpleCapGIF-v0.3.0-win-x64.zip`. Its root cont
 - `docs`: architecture, decisions, and manual release checks
 
 See [architecture.md](docs/architecture.md), [decisions.md](docs/decisions.md), and the [manual test checklist](docs/manual-test-checklist.md).
+
+The v0.3.1 implementation and command results are recorded in [the execution record](docs/codex-execution-v0.3.1.md). Respect `global.json` when running release gates. Supplemental runs on a different SDK must be labeled separately. Build CI derives its artifact name/path from the package script's returned ZIP and fails if that file is absent.
 
 ## FFmpeg integrity
 
@@ -74,6 +76,8 @@ dotnet run --project tools/SimpleCapGIF.ReadmeRenderer/SimpleCapGIF.ReadmeRender
 ```
 
 The renderer loads `ToolbarWindow.xaml` and its localized bindings directly, so the preview stays aligned with the shipped controls rather than a separately drawn mockup. Inspect the PNG before packaging; `scripts/package.ps1` verifies that both README images are present in the portable ZIP.
+
+For completion/notice layout checks, the renderer also accepts an optional state and scale (1 or 2), for example `de-DE artifacts/completed-de.png Completed 2`. This is an off-screen WPF rendering check, not a substitute for testing actual monitor DPI, capture exclusion, or game focus.
 
 ## Release verification
 
