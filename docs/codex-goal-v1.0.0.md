@@ -1,13 +1,13 @@
 # SimpleCapGIF v1.0.0 — Codex Goal 실행 계획
 
-> 상태: /goal active. G100-00~07 구현·자동 검증과 일부 실측 기록. G100-08 공통 검증 경로로 RC 빌드/Core 136/통합 132/Soak/실제 ZIP smoke 통과. B→C 6개 fixture 출력 동일, 스크롤 GIF 중앙값 +8.13% 포함 기록. 문서·분리 커밋 및 clean commit 62197f6의 최종 ZIP 검증 완료. 실제 게임/GPU/깨끗한 Windows 검증은 미완료. 최신 실행 기록을 함께 본다.
+> 상태: /goal active. G100-00~07 구현·자동 검증과 일부 실측 기록. G100-08 공통 검증 경로로 RC 빌드/Core 136/통합 134/Soak/실제 ZIP smoke 통과. B→C 6개 fixture 출력 동일, 스크롤 GIF 중앙값 +8.13% 포함 기록. 문서·분리 커밋 및 clean commit c2ae271의 취소 보완 ZIP 검증 완료. 실제 게임/GPU/깨끗한 Windows 검증은 미완료. 최신 실행 기록을 함께 본다.
 > 조사 기준: `88063c2037336182e6921020d010f59d06e56ecc` (`v0.3.0`)
 > 구현 시작점: [v0.3.1 실행 기록](codex-execution-v0.3.1.md)의 구현·검증 결과와 미실행 항목을 확인한 기준 커밋
 > 목표: UI를 복잡하게 만들지 않고 게임/영상 녹화 성능, 배포 크기, 저장 신뢰성을 개선한다.
 
 ## 최신 감사 보완 — 검증 중 취소
 
-완료 감사에서 WebP verifier의 취소 토큰 누락을 발견해 GIF/WebP 검증 루프와 최종 rename 직전 취소 확인을 보완했다. normalization 임시 파일 소유권/실패 정리도 보완하고 관련 3개 회귀 테스트를 통과했다. 이전 62197f6 ZIP은 이 수정 전 후보로 보존하며 새 후보 전체 검증은 `artifacts/verification/v1.0.0/rc-validation-cancel-final`에서 수행한다. 아직 해당 전체 결과를 성공으로 간주하지 않는다.
+완료 감사에서 WebP verifier의 취소 토큰 누락을 발견해 GIF/WebP 검증 루프와 최종 rename 직전 취소 확인을 보완했다. normalization 임시 파일 소유권/실패 정리도 보완하고 관련 3개 회귀 테스트를 통과했다. 이전 62197f6 ZIP은 수정 전 후보로 보존한다. 첫 rc-validation-cancel-final 실행은 Soak 도중 세션이 사라졌고 종료 증거가 없어 미완료다. 프로세스가 남지 않았음을 확인한 뒤 rc-validation-cancel-retry에서 같은 clean 커밋 c2ae271로 다시 실행해 빌드/Core 136/통합 134/Soak 1/실제 ZIP smoke 4건을 통과했다. actionlint 1.7.12의 네 워크플로 정적 검사도 통과했으며 hosted CI는 미실행이다.
 
 ## 현재 재개 상태 — 2026-09-30
 
@@ -17,11 +17,11 @@
 |---|---|---|
 | G100-00~04 | 캡처/시간격자/커서/복구는 `880360d`에 분리. A→B 실제 HDR·회전 화면 측정과 결정적 회귀 테스트 기록. | 게임 frame-time, 내장 GPU, 전체 커서/DPI/회전 조합, 실제 장치 제거/디스크 full/UI 경합 미실행. |
 | G100-05 | manifest/의존성 ZIP 고정, minimal runtime 전환, 소스/고지 동봉. 같은 현재 encoder로 B→C 6개 고정 fixture 준비+3회 측정, 출력 바이트 동일. | bit-identical 재빌드 미실행. 실제 HDR DXGI B→C 비교 완료. 첫 800×450 부분 종료는 보존하고 완주 판정 보완 후 양쪽 재측정 통과; 게임 비교는 미실행. |
-| G100-06 | Core 136/통합 132/60초 Soak 통과. 20회 반복 정리, 30초 고변화, repo 밖 실제 RC ZIP 및 누락/변조/fallback 차단 통과. | 고부하 GIF는 567.21초, FFmpeg private peak 약 4.62 GB로 비용이 큼. 깨끗한 Windows와 실제 GUI 전체 매트릭스 미실행. |
+| G100-06 | Core 136/통합 134/60초 Soak 통과. 20회 반복 정리, 30초 고변화, repo 밖 실제 RC ZIP 및 누락/변조/fallback 차단 통과. | 고부하 GIF는 567.21초, FFmpeg private peak 약 4.62 GB로 비용이 큼. 깨끗한 Windows와 실제 GUI 전체 매트릭스 미실행. |
 | G100-07 | 단계 안내·취소·세션 콜백 무효화·9개 언어 검증 통과. | 실제 게임 포커스와 창 종료/취소 경합 수동 검증 미실행. |
-| G100-08 | 공통 validate 경로와 동일 artifact 공개 게이트 구현. `1.0.0-rc.1` clean commit `62197f6` ZIP 92,397,780 bytes 실제 실행 검증. 문서와 별도 커밋 연결 완료. | hosted CI/게임/GPU/깨끗한 Windows 미실행. |
+| G100-08 | 공통 validate 경로와 동일 artifact 공개 게이트 구현. `1.0.0-rc.1` clean commit `c2ae271` ZIP 92,397,907 bytes 실제 실행 검증. 문서와 별도 커밋 연결 완료. | hosted CI/게임/GPU/깨끗한 Windows 미실행. |
 
-최근 ZIP 근거는 `artifacts/verification/v1.0.0/rc-validation-final/verified-artifact/validation.json`이며 커밋 `62197f64ce7db0f0b534df14a64eb5b77850e89a`, `dirty=false`이다. SHA-256은 `2341f5331727d3c8f5610800333d904df2dc56a66aa420c34737c3ac5e972ec5`. 이전 rc-validation-01은 별도 작업 트리 후보 기록으로 보존한다. 자세한 실패·재검증 경위는 [실행 기록](codex-execution-v1.0.0.md), 수치는 [성능 기준선](performance-baseline.md)을 따른다. 태그·Release는 생성하지 않았다.
+최근 ZIP 근거는 `artifacts/verification/v1.0.0/rc-validation-cancel-retry/verified-artifact/validation.json`이며 커밋 `c2ae27155f26005fbbbae5a8e1cee57578a6724f`, `dirty=false`이다. SHA-256은 `8d6b767450f198cf3fd2f9196baa715a6dfdb3f8351fd0522d8df1f4b422d52f`. 이전 rc-validation-01은 별도 작업 트리 후보 기록으로 보존한다. 자세한 실패·재검증 경위는 [실행 기록](codex-execution-v1.0.0.md), 수치는 [성능 기준선](performance-baseline.md)을 따른다. 태그·Release는 생성하지 않았다.
 
 ## 과거 중단 시점 인계 기록 — 2026-09-30
 
@@ -171,7 +171,7 @@ A→B는 캡처 개선, B→C는 도구 교체 영향을 분리한다. 소스 �
 - [x] 진단은 개발/명시적 진단 모드로 제공하고 사용자 UI에 새 대시보드를 추가하지 않는다. 화면 내용이나 사용자 식별 정보를 외부로 전송하지 않는다.
 - [x] 매 프레임 로그 문자열/파일 쓰기 대신 메모리 집계 후 세션 종료 시 요약한다. 상세 이벤트도 bounded로 제한한다.
 - [x] CPU에서 GPU 호출을 둘러싼 시간과 실제 GPU 실행 시간을 구분한다. 비동기 제출 시간을 GPU 작업 완료 시간으로 보고하지 않는다.
-- [ ] 예측 샘플/커서 on-off 비교를 진단 실험으로 제공한다. 최종 사용자 옵션 기본값은 바꾸지 않는다.
+- [x] 예측 샘플/커서 on-off 비교를 진단 실험으로 제공한다. 최종 사용자 옵션 기본값은 바꾸지 않는다.
 - [x] 자체 큐가 bounded여도 외부 FFmpeg 내부 메모리는 별도 측정한다. GIF 팔레트 필터의 긴 입력 처리도 포함한다.
 - [x] 계측 모드 자체의 오버헤드를 확인하고 성능 비교에서 동일하게 적용한다.
 
@@ -247,7 +247,7 @@ staging texture 링 2~3개와 작은 bounded 프레임 큐는 후보이며 의�
 - [x] 종료 이유와 저장 결과를 타입/상태로 구분한다. 모든 예외를 사용자 Cancel 경로로 보내지 않는다.
 - [ ] 캡처 실패 감시, Stop, Cancel, 창 종료가 경쟁해도 정리/인코딩이 한 번만 일어나게 한다.
 - [x] 캡처 오류를 받자마자 FFV1 프로세스를 무조건 kill하지 말고, 정상 EOF/finalization이 가능한 경로와 timeout 후 강제 종료를 구분한다.
-- [ ] 임시 저장 드라이브와 최종 저장 드라이브를 각각 검사한다. 디스크가 가득 찬 상태에서 복구가 항상 성공한다고 보장하지 않는다.
+- [x] 임시 저장 드라이브와 최종 저장 드라이브를 각각 검사한다. 디스크가 가득 찬 상태에서 복구가 항상 성공한다고 보장하지 않는다.
 - [x] 성공 파일과 복구 가능한 현재 세션을 무조건 삭제하지 않는다. 보존한 임시 데이터의 위치, 만료/용량 상한, 명시적 취소 시 삭제 정책을 정한다.
 - [x] 자동 정리는 활성 세션이나 다른 프로세스의 세션을 삭제하지 않는다. 회수 불가능한 데이터는 실패 이유를 기록한 후 정책대로 정리한다.
 - [x] 복구 UI는 현재 세션의 짧은 상태/재시도 액션으로 한정한다. 기록 목록/복구 관리자 창으로 확장하지 않는다.

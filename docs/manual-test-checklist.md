@@ -4,7 +4,7 @@ When a check fails, record the Windows version, UI language, monitor layout and 
 
 ## v1.0.0-rc.1 qualification record
 
-The clean candidate commit `62197f64ce7db0f0b534df14a64eb5b77850e89a` in `artifacts/verification/v1.0.0/rc-validation-final/verified-artifact/validation.json` passed Core 136/integration 132, one 60-second Soak, and the actual extracted executable's success/missing/modified-runtime checks outside the repository. Its ZIP is 92,397,780 bytes, SHA-256 `2341f5331727d3c8f5610800333d904df2dc56a66aa420c34737c3ac5e972ec5`; source state was clean throughout qualification. Subsequent documentation-only result records do not change the tested app candidate. These automatic checks do not check the manual boxes below.
+The clean candidate commit `c2ae27155f26005fbbbae5a8e1cee57578a6724f` in `artifacts/verification/v1.0.0/rc-validation-cancel-retry/verified-artifact/validation.json` passed Core 136/integration 134, one 60-second Soak, and the actual extracted executable's success/missing/modified-runtime checks outside the repository. Its ZIP is 92,397,907 bytes, SHA-256 `8d6b767450f198cf3fd2f9196baa715a6dfdb3f8351fd0522d8df1f4b422d52f`; source state was clean throughout qualification. Subsequent documentation-only result records do not change the tested app candidate. These automatic checks do not check the manual boxes below.
 
 Actual HDR desktop fixture measurements used RX 9070 XT, Windows 11 build 26200, DISPLAY1 at 3840×2160/240 Hz/150% DPI. Earlier rotated SDR display evidence and current B/C comparison details are in [performance-baseline.md](performance-baseline.md). This does not qualify a final packaged GUI on all display combinations.
 
