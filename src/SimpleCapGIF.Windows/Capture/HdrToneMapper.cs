@@ -1,3 +1,4 @@
+using System.Globalization;
 using Vortice.Direct3D;
 using Vortice.Direct3D11;
 using Vortice.DXGI;
@@ -31,7 +32,7 @@ internal sealed class HdrToneMapper : IDisposable
 
         float4 PSMain(VertexOutput input) : SV_TARGET
         {
-            float3 color = SourceTexture.Load(int3(int2(input.Position.xy), 0)).rgb;
+            float3 color = SourceTexture.Load(int3(int2(input.Position.xy), 0)).rgb * SDR_WHITE_SCALE;
             float luminance = max(dot(color, float3(0.2126, 0.7152, 0.0722)), 0.0);
             const float knee = 0.75;
             if (luminance > knee)
@@ -59,7 +60,7 @@ internal sealed class HdrToneMapper : IDisposable
     private readonly int _width;
     private readonly int _height;
 
-    internal HdrToneMapper(ID3D11Device device, int width, int height)
+    internal HdrToneMapper(ID3D11Device device, int width, int height, float sdrWhiteScale = 1f)
     {
         _width = width;
         _height = height;
@@ -93,7 +94,7 @@ internal sealed class HdrToneMapper : IDisposable
         _outputTexture = device.CreateTexture2D(in outputDescription);
         _outputView = device.CreateRenderTargetView(_outputTexture, null);
 
-        var (vertexBytecode, pixelBytecode) = CompileShaders();
+        var (vertexBytecode, pixelBytecode) = CompileShaders(sdrWhiteScale);
         _vertexShader = device.CreateVertexShader(vertexBytecode, null);
         _pixelShader = device.CreatePixelShader(pixelBytecode, null);
     }
@@ -101,8 +102,12 @@ internal sealed class HdrToneMapper : IDisposable
     internal ID3D11Texture2D LinearTexture => _linearTexture;
     internal ID3D11Texture2D OutputTexture => _outputTexture;
 
-    internal static (byte[] Vertex, byte[] Pixel) CompileShaders() =>
-        (D3DShaderCompiler.Compile(ShaderSource, "VSMain", "vs_5_0"), D3DShaderCompiler.Compile(ShaderSource, "PSMain", "ps_5_0"));
+    internal static (byte[] Vertex, byte[] Pixel) CompileShaders(float sdrWhiteScale = 1f)
+    {
+        if (!float.IsFinite(sdrWhiteScale) || sdrWhiteScale <= 0) throw new ArgumentOutOfRangeException(nameof(sdrWhiteScale));
+        var source = ShaderSource.Replace("SDR_WHITE_SCALE", sdrWhiteScale.ToString("R", CultureInfo.InvariantCulture), StringComparison.Ordinal);
+        return (D3DShaderCompiler.Compile(source, "VSMain", "vs_5_0"), D3DShaderCompiler.Compile(source, "PSMain", "ps_5_0"));
+    }
 
     internal void Render(ID3D11DeviceContext context)
     {

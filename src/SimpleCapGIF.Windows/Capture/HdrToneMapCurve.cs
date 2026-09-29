@@ -6,8 +6,10 @@ internal static class HdrToneMapCurve
 {
     internal const float Knee = 0.75f;
 
-    internal static Vector3 MapToSrgb(Vector3 linearColor)
+    internal static Vector3 MapToSrgb(Vector3 linearColor, float sdrWhiteScale = 1f)
     {
+        if (!float.IsFinite(sdrWhiteScale) || sdrWhiteScale <= 0) throw new ArgumentOutOfRangeException(nameof(sdrWhiteScale));
+        linearColor *= sdrWhiteScale;
         var luminance = Math.Max(Vector3.Dot(linearColor, new Vector3(0.2126f, 0.7152f, 0.0722f)), 0f);
         if (luminance > Knee)
         {

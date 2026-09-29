@@ -126,3 +126,15 @@ The available tools do not provide native desktop interaction for this task. No 
 - Clipboard file paste behavior depends on the receiving app. No image conversion or paste compatibility guarantee was added.
 - No window snap, automatic FPS/resolution, 60 FPS, editor, MP4/audio, tray/IPC, or recent-file library was added. The separate v1.0.0 plan remains unchanged.
 - Tag / GitHub Release: **미수행**.
+
+## Post-commit HDR desktop brightness correction — 2026-09-30
+
+- After `334fb1d`, the user reported excessive brightness when recording ordinary desktop content with Windows HDR enabled. The existing shader did not remove Windows' SDR-white multiplier.
+- HDR initialization now resolves the captured DXGI device name to its active CCD source/target and reads `DISPLAYCONFIG_SDR_WHITE_LEVEL`. Linear FP16 RGB is multiplied by `1000 / SDRWhiteLevel` before the existing curve. SDR BGRA8 capture is unchanged. The value is sampled per session; unavailable/zero values and conflicting mirrored targets use the previous 80-nit reference with a Trace diagnostic.
+- A read-only local probe returned `DISPLAY1: HDR=True, scale=0.2, referenceNits=400` and `DISPLAY2: HDR=False, scale=1, referenceNits=80`. This confirms the current HDR desktop uses five times the reference white. No display settings were changed and no screen content was captured by the probe.
+- SDK 10.0.302 Release build: PASS, zero warnings/errors. Non-Soak solution tests: PASS, Core 128 and integration 102, zero failures/skips. Added CPU invariance and actual WARP shader checks for 80/160/240/480-nit SDR whites, plus zero-value fallback and CCD path size checks.
+- The optional probe's first restore failed with NU1900 because sandbox networking prevented NuGet audit access. A network-permitted retry succeeded without changing audit settings or suppressing warnings.
+- User manual validation: after testing the corrected Release build on the current HDR desktop, the user accepted the brightness/color improvement. No controlled reference comparison was recorded. Mixed-monitor visual checks and HDR games remain **미실행**. Existing highlight compression remains unchanged and game-specific mastering is not handled.
+- The user subsequently authorized committing this correction and publishing v0.3.1. The package hash recorded above is historical and predates this correction and the selection-border change; the release workflow will build the tagged source into a new asset.
+
+- Release preparation: the 60-second Soak test was rerun after the HDR correction and passed (1 test, zero failures/skips).

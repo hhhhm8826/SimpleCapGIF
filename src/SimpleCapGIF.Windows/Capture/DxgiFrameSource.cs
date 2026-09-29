@@ -1,6 +1,7 @@
 using System.Runtime.InteropServices;
 using SimpleCapGIF.Core.Geometry;
 using SimpleCapGIF.Localization;
+using SimpleCapGIF.Windows.Display;
 using SharpGen.Runtime;
 using Vortice;
 using Vortice.Direct3D;
@@ -29,6 +30,7 @@ internal sealed class DxgiFrameSource : ICaptureFrameSource
     private readonly int _localX;
     private readonly int _localY;
     private readonly ModeRotation _rotation;
+    private readonly string _deviceName;
     private readonly byte[] _desktopPixels;
     private ID3D11VideoProcessorEnumerator? _videoEnumerator;
     private ID3D11VideoProcessor? _videoProcessor;
@@ -41,7 +43,7 @@ internal sealed class DxgiFrameSource : ICaptureFrameSource
     {
         _region = region;
         _outputSize = outputSize;
-        (_device, _context, _duplication, var outputBounds, _rotation) = CreateDuplication(region);
+        (_device, _context, _duplication, var outputBounds, _rotation, _deviceName) = CreateDuplication(region);
         _localX = region.X - outputBounds.X;
         _localY = region.Y - outputBounds.Y;
         try
@@ -186,7 +188,7 @@ internal sealed class DxgiFrameSource : ICaptureFrameSource
         var outputTexture = _scaledTexture;
         if (_isHdrFrame)
         {
-            _hdrToneMapper = new HdrToneMapper(_device, _outputSize.Width, _outputSize.Height);
+            _hdrToneMapper = new HdrToneMapper(_device, _outputSize.Width, _outputSize.Height, SdrWhiteLevel.GetScale(_deviceName));
             outputTexture = _hdrToneMapper.LinearTexture;
         }
 
@@ -273,7 +275,7 @@ internal sealed class DxgiFrameSource : ICaptureFrameSource
         _desktopPixels.CopyTo(destination);
     }
 
-    private static (ID3D11Device Device, ID3D11DeviceContext Context, IDXGIOutputDuplication Duplication, PixelRect Bounds, ModeRotation Rotation) CreateDuplication(PixelRect region)
+    private static (ID3D11Device Device, ID3D11DeviceContext Context, IDXGIOutputDuplication Duplication, PixelRect Bounds, ModeRotation Rotation, string DeviceName) CreateDuplication(PixelRect region)
     {
         using var factory = CreateDXGIFactory1<IDXGIFactory1>();
         for (uint adapterIndex = 0; ; adapterIndex++)
@@ -304,7 +306,7 @@ internal sealed class DxgiFrameSource : ICaptureFrameSource
                         try
                         {
                             var duplication = CreateOutputDuplication(output, device);
-                            return (device, context, duplication, bounds, output.Description.Rotation);
+                            return (device, context, duplication, bounds, output.Description.Rotation, output.Description.DeviceName);
                         }
                         catch
                         {

@@ -40,11 +40,13 @@ An output is treated as HDR when `IDXGIOutput6` reports more than 8 bits per col
 
 The D3D11 video processor performs crop, resize, and rotation into a linear `R16G16B16A16_Float` texture. A full-screen pixel shader then:
 
-1. Computes Rec. 709 luminance from the linear RGB value.
+1. Normalizes linear RGB by `1000 / SDRWhiteLevel` from `DISPLAYCONFIG_SDR_WHITE_LEVEL`, then computes Rec. 709 luminance. The value is queried for the captured DXGI device through its active CCD source/target path when the HDR processor is initialized. This removes the Windows SDR-content brightness multiplier before tone mapping.
 2. Leaves luminance at or below the `0.75` knee unchanged.
 3. Compresses brighter values into the remaining SDR range with an exponential shoulder.
 4. Scales RGB by the luminance ratio, clamps it to `[0, 1]`, and applies the standard linear-to-sRGB transfer function.
 5. Writes BGRA8 pixels for cursor composition and the existing FFmpeg encoding pipeline.
+
+The white-level query retries a topology buffer resize at most three times. Unavailable/zero values or conflicting mirrored targets retain the 80-nit reference and emit a Trace message. The level is sampled once per capture session; changing SDR brightness during recording requires a new recording. See [Microsoft SDR white-level units](https://learn.microsoft.com/en-us/windows/win32/api/wingdi/ns-wingdi-displayconfig_sdr_white_level).
 
 This is display-referred conversion for natural-looking SDR animation, not an HDR export pipeline. The fixed curve does not read per-title mastering metadata, preserve values above SDR white, or embed HDR metadata in GIF or WebP.
 

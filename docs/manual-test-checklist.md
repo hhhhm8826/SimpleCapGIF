@@ -130,3 +130,9 @@ When a check fails, record the Windows version, UI language, monitor layout and 
 - [ ] ZIP excludes `DEVELOPMENT.md` and repository developer documents
 - [ ] No legacy LoopCap names remain
 - [ ] Packaged executable starts, records, saves, and exits from the extracted directory
+
+## HDR desktop brightness regression
+
+- [ ] With Windows HDR enabled, record the same SDR desktop gray ramp/browser at low, medium and high SDR-content brightness; restart recording after each change and compare output midtones.
+- [ ] Repeat on each HDR monitor with different SDR brightness settings, then verify the SDR-monitor path is unchanged.
+- [ ] Check HDR game highlights separately; desktop normalization does not prove game tone-mapping quality.

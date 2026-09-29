@@ -1,6 +1,7 @@
 using System.Numerics;
 using System.Runtime.InteropServices;
 using SimpleCapGIF.Windows.Capture;
+using SimpleCapGIF.Windows.Display;
 using Vortice.Direct3D;
 using Vortice.Direct3D11;
 using Vortice.DXGI;
@@ -48,6 +49,29 @@ public sealed class HdrToneMappingTests
         Assert.InRange(mapped.X, 0f, 1f);
     }
 
+    [Theory]
+    [InlineData(1000u)]
+    [InlineData(2000u)]
+    [InlineData(3000u)]
+    [InlineData(6000u)]
+    public void SdrWhiteNormalizationPreservesDesktopTones(uint whiteLevel)
+    {
+        var multiplier = whiteLevel / 1000f;
+        Assert.Equal(1f / multiplier, SdrWhiteLevel.ToScale(whiteLevel));
+        foreach (var value in new[] { 0f, 0.02f, 0.18f, 0.5f, 1f, 8f })
+        {
+            var expected = HdrToneMapCurve.MapToSrgb(new Vector3(value));
+            var actual = HdrToneMapCurve.MapToSrgb(new Vector3(value * multiplier), SdrWhiteLevel.ToScale(whiteLevel));
+            Assert.InRange(Vector3.Distance(expected, actual), 0f, 0.00001f);
+        }
+    }
+
+    [Fact]
+    public void MissingWhiteLevelUsesReferenceWhite()
+    {
+        Assert.Equal(1f, SdrWhiteLevel.ToScale(0));
+        Assert.Equal(72, Marshal.SizeOf<SdrWhiteLevel.DisplayPath>());
+    }
     [Fact]
     public void RuntimeToneMappingShadersCompile()
     {
@@ -57,16 +81,20 @@ public sealed class HdrToneMappingTests
         Assert.NotEmpty(pixel);
     }
 
-    [Fact]
-    public void ToneMappingShaderRunsOnWarpDevice()
+    [Theory]
+    [InlineData(1000u)]
+    [InlineData(2000u)]
+    [InlineData(3000u)]
+    [InlineData(6000u)]
+    public void ToneMappingShaderRunsOnWarpDevice(uint whiteLevel)
     {
         using var device = D3D11CreateDevice(DriverType.Warp, DeviceCreationFlags.BgraSupport, [FeatureLevel.Level_11_0]);
         using var context = device.ImmediateContext;
-        using var toneMapper = new HdrToneMapper(device, 2, 1);
+        using var toneMapper = new HdrToneMapper(device, 2, 1, SdrWhiteLevel.ToScale(whiteLevel));
         var input = new Half[]
         {
-            (Half)0.18f, (Half)0.18f, (Half)0.18f, (Half)1f,
-            (Half)8f, (Half)8f, (Half)8f, (Half)1f,
+            (Half)(0.18f * whiteLevel / 1000f), (Half)(0.18f * whiteLevel / 1000f), (Half)(0.18f * whiteLevel / 1000f), (Half)1f,
+            (Half)(8f * whiteLevel / 1000f), (Half)(8f * whiteLevel / 1000f), (Half)(8f * whiteLevel / 1000f), (Half)1f,
         };
         context.UpdateSubresource(input, toneMapper.LinearTexture, 0, 16, 16, null);
 
