@@ -2,13 +2,18 @@
 
 When a check fails, record the Windows version, UI language, monitor layout and scale, capture region, format/preset/FPS, and FFmpeg stderr. Never attach screen pixels or user-file contents to logs.
 
+## User acceptance — 2026-09-30
+
+The user reported completing all manual tests on the provided v1.0.0-rc.1 build and explicitly requested closing the goal. Record this as user-reported overall acceptance, not agent-observed per-device results. Individual checkboxes below retain their detailed evidence status; do not invent game names, GPU models, DPI combinations or measurements from this confirmation.
+
+Accepted ZIP: `artifacts/manual-test-v1.0.0-rc.1/SimpleCapGIF-v1.0.0-rc.1-win-x64.zip`, SHA-256 `64bfdcbaa5acdc8ddc188db2d04827199465e6e82eb70a456715fc78d356b183`. All 23 extracted file hashes match the automatically qualified c2ae271 ZIP. `acceptance.json` records this linkage. The previous manual-validation blocker is closed by user acceptance; historical agent-unrun cases below are not independently reclassified as executed. Hosted CI and bit-identical rebuild remain unrun. No tag or Release was published.
 ## v1.0.0-rc.1 qualification record
 
 The clean candidate commit `c2ae27155f26005fbbbae5a8e1cee57578a6724f` in `artifacts/verification/v1.0.0/rc-validation-cancel-retry/verified-artifact/validation.json` passed Core 136/integration 134, one 60-second Soak, and the actual extracted executable's success/missing/modified-runtime checks outside the repository. Its ZIP is 92,397,907 bytes, SHA-256 `8d6b767450f198cf3fd2f9196baa715a6dfdb3f8351fd0522d8df1f4b422d52f`; source state was clean throughout qualification. Subsequent documentation-only result records do not change the tested app candidate. These automatic checks do not check the manual boxes below.
 
 Actual HDR desktop fixture measurements used RX 9070 XT, Windows 11 build 26200, DISPLAY1 at 3840×2160/240 Hz/150% DPI. Earlier rotated SDR display evidence and current B/C comparison details are in [performance-baseline.md](performance-baseline.md). This does not qualify a final packaged GUI on all display combinations.
 
-Still unrun: reproducible windowed/borderless/exclusive game measurements and frame-times; integrated GPU; full cursor/DPI/rotation combinations; actual packaged GUI focus/hotkeys/cancel/close races; physical device removal/full disk and interactive access-denial recovery; clean Windows 10/11 and old-settings GUI migration. Attach the tested commit and ZIP hash to each future manual result. Hardware checks remain release blockers. No tag or Release was created.
+Before user acceptance, agent-unrun cases were: reproducible windowed/borderless/exclusive game measurements and frame-times; integrated GPU; full cursor/DPI/rotation combinations; actual packaged GUI focus/hotkeys/cancel/close races; physical device removal/full disk and interactive access-denial recovery; clean Windows 10/11 and old-settings GUI migration. Attach the tested commit and ZIP hash to each future manual result. This list records the earlier independent-evidence gap; see the user acceptance above for goal closure. No tag or Release was created.
 
 Actual NTFS access denial was exercised separately against the c2ae271 production encoder and packaged minimal tools: GIF/WebP failed safely under a test-folder CreateFiles denial, preserved earlier output and recording bytes, left no partial file, and succeeded on retry after restoring the original ACL. Evidence: `artifacts/verification/v1.0.0/access-denied-01/{results,evidence}.json`. The interactive Recovery toolbar was not exercised; the manual checkbox remains open for that scope.
 ## Operating systems
