@@ -14,11 +14,11 @@ SimpleCapGIF은 Windows 10/11 x64용 간단한 GIF·Animated WebP 영역 녹화�
   <img src="images/simplecapgif-app.ko-KR.png" alt="SimpleCapGIF의 두 줄 녹화 도구 모음" width="720">
 </p>
 
-현재 저장소는 아직 공개하지 않은 1.0.0-rc.1 후보를 빌드합니다. 게임/GPU 및 깨끗한 Windows 환경 검증은 남아 있습니다.
+[GitHub Releases](https://github.com/hhhhm8826/SimpleCapGIF/releases/latest)에서 Windows 포터블 빌드를 받을 수 있습니다.
 
 ## 시작하기
 
-1. `SimpleCapGIF-v<version>-win-x64.zip`을 내려받아 압축을 풉니다. `resources` 폴더는 `SimpleCapGIF.exe` 옆에 그대로 둡니다.
+1. `SimpleCapGIF-v1.0.0-win-x64.zip`을 내려받아 압축을 풉니다. `resources` 폴더는 `SimpleCapGIF.exe` 옆에 그대로 둡니다.
 2. `SimpleCapGIF.exe`를 실행합니다. 최초 실행에서는 저장 폴더를 선택하며, 취소하면 앱이 종료됩니다.
 3. 검정 테두리 안쪽을 드래그해 영역을 이동하고 8개의 핸들로 크기를 조절합니다.
 4. 도구 모음 둘째 줄에서 GIF/WebP, 출력 크기, FPS를 선택합니다.

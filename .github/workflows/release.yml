@@ -55,7 +55,9 @@ jobs:
           if (-not (Test-Path -LiteralPath $zip -PathType Leaf)) { throw 'Validated ZIP missing.' }
           if ((Get-FileHash -LiteralPath $zip).Hash.ToLowerInvariant() -ne $proof.zipSha256) { throw 'Validated ZIP hash mismatch.' }
           if ((Get-FileHash dependencies/ffmpeg-minimal.json).Hash.ToLowerInvariant() -ne $proof.runtimeManifestSha256) { throw 'Runtime manifest mismatch.' }
-          $arguments = @('release','create',$env:RELEASE_TAG,$zip,'--title',"SimpleCapGIF $($env:RELEASE_TAG)",'--generate-notes','--verify-tag')
+          $arguments = @('release','create',$env:RELEASE_TAG,$zip,'--title',"SimpleCapGIF $($env:RELEASE_TAG)",'--verify-tag')
+          $notes = "docs/release-notes-v$($proof.version).md"
+          if (Test-Path -LiteralPath $notes -PathType Leaf) { $arguments += @('--notes-file',$notes) } else { $arguments += '--generate-notes' }
           if ($proof.version.Contains('-')) { $arguments += @('--prerelease','--latest=false') } else { $arguments += '--latest' }
           gh @arguments
           if ($LASTEXITCODE -ne 0) { throw 'Release publication failed.' }

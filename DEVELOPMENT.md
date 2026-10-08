@@ -32,7 +32,7 @@ dotnet test tests/SimpleCapGIF.IntegrationTests/SimpleCapGIF.IntegrationTests.cs
 ./scripts/package.ps1
 ```
 
-The filename follows `Directory.Build.props`: currently `artifacts/package/SimpleCapGIF-v1.0.0-rc.1-win-x64.zip`. This is an unpublished candidate. Its root contains the self-contained single-file `SimpleCapGIF.exe` and `resources`. Pinned FFmpeg binaries are under `resources/ffmpeg`; English/Korean user READMEs, images and legal notices are under `resources/docs`. Matching dependency sources, notices and rebuild inputs are also bundled. General developer documentation stays repository-only. Use a fresh `-OutputRoot` to preserve previous package evidence.
+The filename follows `Directory.Build.props`: currently `artifacts/package/SimpleCapGIF-v1.0.0-win-x64.zip`. Its root contains the self-contained single-file `SimpleCapGIF.exe` and `resources`. Pinned FFmpeg binaries are under `resources/ffmpeg`; English/Korean user READMEs, images and legal notices are under `resources/docs`. Matching dependency sources, notices and rebuild inputs are also bundled. General developer documentation stays repository-only. Use a fresh `-OutputRoot` to preserve previous package evidence.
 
 ## Repository map
 
@@ -83,7 +83,7 @@ For completion/notice layout checks, the renderer also accepts an optional state
 
 Run `./scripts/validate.ps1 -OutputRoot artifacts/validation-<new-name>` from a clean checkout. The shared local/CI path runs build, non-Soak tests, Soak, packaging and the extracted application smoke. `verified-artifact` contains the exact tested ZIP, smoke report and `validation.json` with commit, dirty state and ZIP/runtime-manifest hashes. Working-tree candidates are explicitly marked dirty.
 
-Complete the manual checklist against that exact commit and ZIP hash. The release workflow is manual, requires explicit publication approval and an existing matching tag, and publishes the same validated artifact after checking hashes and commit identity. It does not rebuild at publication. RC packages use prerelease and never stable latest. Neither hosted CI nor publication has been executed for this candidate; local automatic checks do not establish hardware compatibility.
+Complete the manual checklist against that exact commit and ZIP hash. The release workflow is manual, requires explicit publication approval and an existing matching tag, and publishes the same validated artifact after checking hashes and commit identity. It does not rebuild at publication. RC packages use prerelease and never stable latest. Record actual workflow results for each release; local automatic checks do not establish hardware compatibility.
 
 ## Opt-in performance diagnostics
 
@@ -111,10 +111,10 @@ Use `scripts/fetch-ffmpeg.ps1 -Minimal` / `scripts/verify-ffmpeg.ps1 -Minimal` t
 
 ```powershell
 ./scripts/package.ps1 -OutputRoot artifacts/package-candidate
-./scripts/test-package-runtime.ps1 -ArchivePath artifacts/package-candidate/SimpleCapGIF-v1.0.0-rc.1-win-x64.zip -OutputDirectory (Join-Path $env:TEMP ('SimpleCapGIF-smoke-' + [Guid]::NewGuid().ToString('N')))
+./scripts/test-package-runtime.ps1 -ArchivePath artifacts/package-candidate/SimpleCapGIF-v1.0.0-win-x64.zip -OutputDirectory (Join-Path $env:TEMP ('SimpleCapGIF-smoke-' + [Guid]::NewGuid().ToString('N')))
 ```
 
-The example filename reflects the current intermediate version, not a released v1.0.0. `test-package-runtime.ps1` requires PowerShell 7, a fresh directory outside the repository, and preserves evidence. It removes FFmpeg overrides from the successful child and uses a restricted PATH, then supplies valid decoys during failure cases to test that fallback does not occur. Tests cover synthetic FFV1/GIF/WebP verification plus missing/modified runtime components. The `--runtime-smoke <fresh-output-directory>` diagnostic entry point does not create a window, record the screen or access user settings. It is not a replacement for clean-Windows, GUI, HDR or game testing.
+The example filename follows the current package version. `test-package-runtime.ps1` requires PowerShell 7, a fresh directory outside the repository, and preserves evidence. It removes FFmpeg overrides from the successful child and uses a restricted PATH, then supplies valid decoys during failure cases to test that fallback does not occur. Tests cover synthetic FFV1/GIF/WebP verification plus missing/modified runtime components. The `--runtime-smoke <fresh-output-directory>` diagnostic entry point does not create a window, record the screen or access user settings. It is not a replacement for clean-Windows, GUI, HDR or game testing.
 
 Synthetic lifetime/resource qualification (fresh output directory):
 

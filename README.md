@@ -14,11 +14,11 @@ SimpleCapGIF is a minimal region recorder for GIF and Animated WebP on Windows 1
   <img src="images/simplecapgif-app.png" alt="SimpleCapGIF two-row recording toolbar" width="720">
 </p>
 
-The repository currently builds an unpublished 1.0.0-rc.1 candidate. Game/GPU and clean-Windows qualification is still pending.
+Download the portable Windows build from [GitHub Releases](https://github.com/hhhhm8826/SimpleCapGIF/releases/latest).
 
 ## Get started
 
-1. Download and extract `SimpleCapGIF-v<version>-win-x64.zip`. Keep the `resources` folder next to `SimpleCapGIF.exe`.
+1. Download and extract `SimpleCapGIF-v1.0.0-win-x64.zip`. Keep the `resources` folder next to `SimpleCapGIF.exe`.
 2. Run `SimpleCapGIF.exe`. On first launch, choose a save folder. Canceling closes the app.
 3. Drag inside the black border to move the region, or use the eight handles to resize it.
 4. Choose GIF/WebP, output size, and FPS from the second toolbar row.
