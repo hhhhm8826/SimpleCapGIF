@@ -2,7 +2,7 @@
 
 ## Status
 
-Work started on 2026-09-30 from verified `v0.3.1` / `e3aa199b1a301933346387067385d702b5a70f4a`. Follow G100-00 through G100-08 in order. Capture changes (A→B) and minimal FFmpeg changes (B→C) require separate evidence. No v1.0.0 tag or release has been created.
+Work started on 2026-09-30 from verified `v0.3.1` / `e3aa199b1a301933346387067385d702b5a70f4a`. Follow G100-00 through G100-08 in order. Capture changes (A→B) and minimal FFmpeg changes (B→C) require separate evidence. The implementation goal was closed after user-reported manual acceptance. Stable v1.0.0 was separately authorized and published on 2026-10-09 (Asia/Seoul); see the final release record below. Earlier pending/unrun entries are historical snapshots.
 
 ## G100-00 — baseline in progress
 
@@ -254,3 +254,11 @@ Candidate commit: `62197f64ce7db0f0b534df14a64eb5b77850e89a`, dirty=false before
 - Verified the actual provided manual-test ZIP against its existing four-case runtime smoke report: SHA-256 64bfdcbaa5acdc8ddc188db2d04827199465e6e82eb70a456715fc78d356b183, 92,397,907 bytes. Compared all 23 extracted entry hashes with the earlier clean c2ae271 qualification ZIP; every file is identical. Evidence in artifacts/manual-test-v1.0.0-rc.1/acceptance.json. No rebuild replaced the user's tested artifact.
 - Updated goal/manual records with user-reported overall acceptance and preserved historical unrun/failure evidence. No new hardware-specific observation, game performance measurement, hosted CI success or bit-reproducibility result is asserted. Previous automated results remain Core 136/integration 134/Soak 1 and four package smoke cases; actionlint and real access-denial/retry evidence are unchanged.
 - Follow-up scope is documentation only; application version remains 1.0.0-rc.1. No tags, push or GitHub Release. Close the goal as complete following user acceptance, rather than keeping the superseded manual-test blocker or pausing it.
+
+## Stable release — 2026-10-09 (Asia/Seoul)
+
+- User explicitly authorized publication after manual acceptance: “더 작업할게 없으면 릴리즈 배포해”. Promoted version metadata from 1.0.0-rc.1 to 1.0.0 and updated download documentation/release notes; application implementation was unchanged. Release commit/tag: `4cc4154bdb21c3dd2b30a4348ca57fb4fbd303d8` / `v1.0.0`.
+- Hosted [build run 37813874597](https://github.com/hhhhm8826/SimpleCapGIF/actions/runs/37813874597) and [release run 37815016495](https://github.com/hhhhm8826/SimpleCapGIF/actions/runs/37815016495) passed. The publication run built with zero warnings/errors, passed Core 136 + integration 134 + 60-second Soak 1 with zero failures/skips, and passed all four actual extracted-app conversion/runtime rejection scenarios. Source dirty=false. This supersedes the earlier hosted-CI-unrun status only; it adds no unobserved hardware results or performance claims.
+- Published [SimpleCapGIF v1.0.0](https://github.com/hhhhm8826/SimpleCapGIF/releases/tag/v1.0.0) as latest, non-draft, non-prerelease. The workflow published the same validated artifact without rebuilding it. ZIP: `SimpleCapGIF-v1.0.0-win-x64.zip`, **92,413,718 bytes**, SHA-256 **5da969ef4452b90aebf90132633da347705581aa48b5fcf98f5dd810651ea4ec**. The GitHub asset digest, validation manifest and locally downloaded workflow ZIP hash all match.
+- Release evidence is retained in `artifacts/verification/v1.0.0/github-release-37815016495/` (`validation.json`, `package-runtime-results.json`, ZIP). Runtime manifest remains `71264e2b9308e8944e8ff02bef01cbcb34531b81b7f64890e9753da0f5cb2423`. The earlier main-build ZIP has a different archive hash and is retained separately in `github-build-37813874597`; it is not the published artifact.
+- Workflow annotations report Node.js 20 action deprecation/runner migration to Node.js 24; both validation and publication completed successfully. Hardware-specific unrecorded tests and bit-identical runtime rebuild remain unexecuted/unproven as previously documented. Long GIF encoding time/memory limits remain disclosed in the release notes.
