@@ -49,7 +49,16 @@ if ($Force -and (Test-Path -LiteralPath $extractRoot)) {
     Remove-Item -LiteralPath $extractRoot -Recurse -Force
 }
 if (-not (Test-Path -LiteralPath $binRoot)) {
-    Expand-Archive -LiteralPath $archivePath -DestinationPath $extractRoot
+    # Windows PowerShell launched through dotnet can inherit PowerShell 7's PSModulePath and load
+    # an incompatible Expand-Archive, so use the .NET API, which both editions support.
+    $staging = Join-Path $cacheRoot ('.ffmpeg-extract-' + [Guid]::NewGuid().ToString('N'))
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    [IO.Compression.ZipFile]::ExtractToDirectory($archivePath, $staging)
+    if (Test-Path -LiteralPath $extractRoot) {
+        # The cache has no bin directory, so it is left over from an interrupted extraction.
+        Remove-Item -LiteralPath $extractRoot -Recurse -Force
+    }
+    Move-Item -LiteralPath $staging -Destination $extractRoot
 }
 
 Write-Output $binRoot
