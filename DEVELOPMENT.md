@@ -20,7 +20,7 @@ dotnet test SimpleCapGIF.sln -c Release --no-build --filter "Category!=Soak"
 
 The app build restores the checked-in minimal dependency ZIP, verifies the manifest's archive/file hashes and required codecs, and copies runtime files into `resources/ffmpeg`. Full reference tools used to create test inputs are separate from application runtime tools.
 
-The integration suite uses the pinned FFmpeg binaries and includes synthetic GIF/WebP encoding and failure cleanup. The 60-second capture-lifetime soak test runs in the weekly `soak` workflow or manually with:
+The integration suite uses the pinned FFmpeg binaries and includes synthetic GIF/WebP encoding and failure cleanup. The 60-second capture-lifetime soak test runs as part of `scripts/validate.ps1` (the `build` and `release` workflows), in the manually dispatched `soak` workflow, or locally with:
 
 ```powershell
 dotnet test tests/SimpleCapGIF.IntegrationTests/SimpleCapGIF.IntegrationTests.csproj -c Release --filter "Category=Soak"
