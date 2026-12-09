@@ -83,3 +83,7 @@ Keep the selection/recording border and settings toolbar as separate top-level H
 ## 2026-07-27 — Deterministic lifetime testing
 
 Keep real DXGI and cursor implementations as defaults, but allow integration tests to inject a synthetic frame source and no-cursor compositor. The 60-second test uses a real FFmpeg FFV1 process and frame scheduler to detect unbounded queues or managed-memory growth.
+
+## 2026-12-09 — FFmpeg pipe readers stay off the thread pool
+
+Drain FFmpeg stdout/stderr on dedicated threads while recording and estimating size. Asynchronous reads on these pipes block pool workers until FFmpeg exits; with few cores that delayed the first frame write by 0.7-0.8 seconds and ended recordings as `PerformanceLimit`. Keep frame writes cancelable rather than making them synchronous, because a synchronous write to a hung FFmpeg cannot be canceled. The half-second stall limit is unchanged.

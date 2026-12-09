@@ -98,8 +98,8 @@ public sealed class FfmpegSampleEstimator : ICaptureFrameObserver, IAsyncDisposa
         try
         {
             try { process.PriorityClass = ProcessPriorityClass.Idle; } catch (InvalidOperationException) { }
-            var outputTask = process.StandardOutput.ReadToEndAsync(cancellationToken);
-            var errorTask = process.StandardError.ReadToEndAsync(cancellationToken);
+            var outputTask = FfmpegProcess.ReadToEndOnDedicatedThread(process.StandardOutput);
+            var errorTask = FfmpegProcess.ReadToEndOnDedicatedThread(process.StandardError);
             foreach (var frame in frames)
             {
                 await process.StandardInput.BaseStream.WriteAsync(frame, cancellationToken).ConfigureAwait(false);
@@ -115,6 +115,12 @@ public sealed class FfmpegSampleEstimator : ICaptureFrameObserver, IAsyncDisposa
             }
 
             return new FileInfo(outputPath).Length;
+        }
+        catch
+        {
+            // A canceled or failed write must not leave FFmpeg and its pipe readers running.
+            await FfmpegProcess.TerminateAsync(process).ConfigureAwait(false);
+            throw;
         }
         finally
         {

@@ -166,8 +166,8 @@ public sealed class DxgiCaptureSession : ICaptureSession
         using var diagnostics = OperationDiagnostics.Begin("capture");
         diagnostics?.Track(process, "ffv1");
         diagnostics?.ConfigureCapture(request.FramesPerSecond, request.OutputSize.Width, request.OutputSize.Height);
-        var standardErrorTask = process.StandardError.ReadToEndAsync(cancellationToken);
-        var standardOutputTask = process.StandardOutput.ReadToEndAsync(cancellationToken);
+        var standardErrorTask = FfmpegProcess.ReadToEndOnDedicatedThread(process.StandardError);
+        var standardOutputTask = FfmpegProcess.ReadToEndOnDedicatedThread(process.StandardOutput);
         var frame = new byte[checked(request.OutputSize.Width * request.OutputSize.Height * 4)];
         var consecutiveSlowWrites = 0;
         var performanceMonitor = new CapturePerformanceMonitor(request.FramesPerSecond);

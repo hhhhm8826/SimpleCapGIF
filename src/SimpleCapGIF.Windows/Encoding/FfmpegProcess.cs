@@ -34,6 +34,17 @@ internal static class FfmpegProcess
         return process;
     }
 
+    /// <summary>
+    /// Drains a redirected pipe without occupying a thread-pool worker. ReadToEndAsync on these pipes blocks a
+    /// worker until the process exits, which on PCs with few cores starves frame writes that need the same pool.
+    /// The read ends when the process exits, so canceled callers must terminate the process.
+    /// </summary>
+    internal static Task<string> ReadToEndOnDedicatedThread(StreamReader reader) => Task.Factory.StartNew(
+        reader.ReadToEnd,
+        CancellationToken.None,
+        TaskCreationOptions.LongRunning,
+        TaskScheduler.Default);
+
     internal static async Task<int> WaitForExitAsync(Process process, CancellationToken cancellationToken)
     {
         try
