@@ -32,7 +32,7 @@ dotnet test tests/SimpleCapGIF.IntegrationTests/SimpleCapGIF.IntegrationTests.cs
 ./scripts/package.ps1
 ```
 
-The filename follows `Directory.Build.props`: currently `artifacts/package/SimpleCapGIF-v1.0.0-win-x64.zip`. Its root contains the self-contained single-file `SimpleCapGIF.exe` and `resources`. Pinned FFmpeg binaries are under `resources/ffmpeg`; English/Korean user READMEs, images and legal notices are under `resources/docs`. Matching dependency sources, notices and rebuild inputs are also bundled. General developer documentation stays repository-only. Use a fresh `-OutputRoot` to preserve previous package evidence.
+The filename follows `Directory.Build.props`: currently `artifacts/package/SimpleCapGIF-v1.0.1-win-x64.zip`. Its root contains the self-contained single-file `SimpleCapGIF.exe` and `resources`. Pinned FFmpeg binaries are under `resources/ffmpeg`; English/Korean user READMEs, images and legal notices are under `resources/docs`. Matching dependency sources, notices and rebuild inputs are also bundled. General developer documentation stays repository-only. Use a fresh `-OutputRoot` to preserve previous package evidence.
 
 ## Repository map
 
@@ -111,7 +111,7 @@ Use `scripts/fetch-ffmpeg.ps1 -Minimal` / `scripts/verify-ffmpeg.ps1 -Minimal` t
 
 ```powershell
 ./scripts/package.ps1 -OutputRoot artifacts/package-candidate
-./scripts/test-package-runtime.ps1 -ArchivePath artifacts/package-candidate/SimpleCapGIF-v1.0.0-win-x64.zip -OutputDirectory (Join-Path $env:TEMP ('SimpleCapGIF-smoke-' + [Guid]::NewGuid().ToString('N')))
+./scripts/test-package-runtime.ps1 -ArchivePath artifacts/package-candidate/SimpleCapGIF-v1.0.1-win-x64.zip -OutputDirectory (Join-Path $env:TEMP ('SimpleCapGIF-smoke-' + [Guid]::NewGuid().ToString('N')))
 ```
 
 The example filename follows the current package version. `test-package-runtime.ps1` requires PowerShell 7, a fresh directory outside the repository, and preserves evidence. It removes FFmpeg overrides from the successful child and uses a restricted PATH, then supplies valid decoys during failure cases to test that fallback does not occur. Tests cover synthetic FFV1/GIF/WebP verification plus missing/modified runtime components. The `--runtime-smoke <fresh-output-directory>` diagnostic entry point does not create a window, record the screen or access user settings. It is not a replacement for clean-Windows, GUI, HDR or game testing.
